@@ -7,8 +7,23 @@ switch (enemyEvent) {
 	case ENEMY_EVENT.PLAYER_FIGHT:
 		instance_create_depth(0, 0, -2000, global.battleFightTargetObj);
 		break;
+	case ENEMY_EVENT.PLAYER_ACT:
+		switch (selectedActionID) {
+			case 0:
+				battle_set_action_result($"* {enemyName} - ATK {enemyATK} DEF {enemyDEF}\n* Doesn't look dangerous.");
+				break;
+			case 1:
+				enemySpareable = true;
+				battle_set_action_result($"* You talk to {enemyName}.\n* It seems ready to listen.");
+				break;
+		}
+		break;
+	case ENEMY_EVENT.PLAYER_SPARE:
+		if (enemySpareable)
+			_completeSpare();
+		break;
 	case ENEMY_EVENT.ENEMY_DAMAGE:
-		var dmg_taken = battle_calculate_dmg(bt.damage_accuracy);
+		var dmg_taken = battle_calculate_dmg(bt.damageAccuracy);
 		sprite_index = _obj.enemyHurtSprite;
 		
 		shake_object(id, 16, 0, false, false, 1, 1);
@@ -16,6 +31,7 @@ switch (enemyEvent) {
 			barWidth = 140;
 			dmgAmount = dmg_taken;
 			hpOld = _obj.enemyHP;
+			hpMax = _obj.enemyHPMax;
 		}
 		
 		sfx_play(snd_battle_enemy_hurt);
@@ -49,5 +65,15 @@ switch (enemyEvent) {
 			if (!instance_exists(speech))
 				return true;
 		}, [_speech]);
+		break;
+	case ENEMY_EVENT.IN_TURN:
+		timer_set(function () {
+			if (obj_battlehandler.state == BATTLE_STATE.IN_TURN) {
+				battle_set_state(BATTLE_STATE.TURN_END);
+			}
+		}, 90, []);
+		break;
+	case ENEMY_EVENT.TURN_END:
+		battle_reset_board();
 		break;
 }

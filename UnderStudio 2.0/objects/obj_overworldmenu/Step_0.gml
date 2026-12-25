@@ -2,6 +2,7 @@
 
 var u = BT_UP_P, d = BT_DOWN_P, l = BT_LEFT_P, r = BT_RIGHT_P; // Initialize the keys
 itemEnabled = (ds_list_size(global.playerInventory) > 0);
+cellEnabled = (ds_list_size(global.contactList) > 0);
  
 // If the menu is not visible, then exit
 if (!active) {
@@ -99,29 +100,17 @@ switch (mainState) {
 				
 				// Choosing an option
 				if (BT_ENTER_P) {
-					/*var item = item_get_id(itemSelection), info = item_get_info(item);
-					var hp = info.hp, special = info.special, keyName = info.keyName;
 					switch (selection) {
 						case 0:
-							global.textformat = [item_get_name(item), string(hp)];
-							cutscene_create(json_array("owmenu.actions.item.use", global.cutscenejson));
-							obj_cutscenehandler.sceneInfo[2] = [cutscene_run_text, "item.use.heal." + (hp < (global.playerhpmax - global.playerhp) ? "part" : "all")];
-							if (global.playerhp < global.playerhpmax)
-								global.playerhp = clamp(global.playerhp, global.playerhp + hp, global.playerhpmax);
-							item_remove(itemSelection);
+							item_use(itemSelection);
 							break;
 						case 1:
-							global.textformat = [string(hp)];
-							cutscene_create(json_array("owmenu.actions.item.info", global.cutscenejson));
-							obj_cutscenehandler.sceneInfo[1] = [cutscene_run_text, "item.info." + keyName];
+							item_info(itemSelection);
 							break;
 						case 2:
-							global.textformat = [item_get_name(item)];
-							cutscene_create(json_array("owmenu.actions.item.drop", global.cutscenejson));
-							obj_cutscenehandler.sceneInfo[1] = [cutscene_run_text, "item.drop." + (!special ? string(irandom(4)) : "warn")];
-							if (!special) item_remove(itemSelection);
+							item_destroy(itemSelection);
 							break;
-					}*/
+					}
 					subState = 2;
 				}
 				break;
@@ -140,30 +129,32 @@ switch (mainState) {
 		break;
 	case 3:
 		if (subState == 0) {
-			// Selection functionality
-			var prevSelection = selection;
-			var maxSelection = ds_list_size(contactList) - 1;
-			if (u) selection = number_sub(selection, 0);
-			if (d) selection = number_add(selection, maxSelection);
-		
-			// Play a sound upon choosing
-			if (prevSelection != selection) && (maxSelection > 0)
-				sfx_play(snd_menumove);
-		
-			// Exiting to the main menu
+			var _prev_selection = selection;
+			var _contact_count = ds_list_size(global.contactList);
+			var _max_selection = _contact_count - 1;
+	
+			if (_contact_count > 0) {
+				if (u) selection = number_sub(selection, 0);
+				if (d) selection = number_add(selection, _max_selection);
+	
+				if (_prev_selection != selection && _max_selection > 0) {
+					sfx_play(snd_menumove);
+				}
+			}
+	
 			if (BT_SHIFT_P) {
 				mainState = 0;
 				selection = 2;
 			}
-		
-			// Calling someone from our contacts
-			if (BT_ENTER_P) {
-				//cutscene_create(json_array(ds_list_find_value(contactList, selection), global.cutscenejson));
+	
+			if (BT_ENTER_P && _contact_count > 0) {
+				var _call_id = ds_list_find_value(global.contactList, selection);
+				call_execute(_call_id);
 				subState = 1;
 			}
 		}
 		else {
-			if (obj_overworldui.state == 0) && (!global.inCutscene) {
+			if (obj_overworldui.state == 0 && !global.inCutscene) {
 				selection = 2;
 				active = false;
 				global.canmove = true;

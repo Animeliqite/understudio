@@ -1,24 +1,48 @@
 /// @description Initialize
 
-// VARIABLES
-moveSpeed	= 3;				// Move speed
-collideWith	= obj_solidparent;	// Which object will the soul collide with?
+moveSpeed = 3;
+collideWith = obj_solidparent;
 
-// ADVANCED
-dirX		= 0;				// The X direction
-dirY		= 0;				// The Y direction
-colorBlend	= c_red;			// The color blend
-image_index	= 0;				// The image index
-image_speed	= 0;				// The image speed
-image_blend	= colorBlend;		// The image blend
+// Blue soul physics
+gravityForce = 0.25;
+jumpSpeed = -6;
+maxFallSpeed = 7;
 
-// FUNCTIONS
-basicMovement = function () {
+dirX = 0;
+dirY = 0;
+colorBlend = c_red;
+image_index = 0;
+image_speed = 0;
+image_blend = colorBlend;
+
+/// @description Handles 4-directional red soul movement.
+basicMovement = function() {
 	var _modifier = (BT_SHIFT ? 0.5 : 1);
-	
+
 	dirX = moveSpeed * (BT_RIGHT ? 1 : -1) * _modifier;
 	dirY = moveSpeed * (BT_UP ? -1 : 1) * _modifier;
-	
+
 	if (!BT_LEFT && !BT_RIGHT) dirX = 0;
 	if (!BT_UP && !BT_DOWN) dirY = 0;
+}
+
+/// @description Handles blue soul horizontal movement, gravity, and variable-height jumping.
+blueMovement = function() {
+	var _modifier = (BT_SHIFT ? 0.5 : 1);
+
+	dirX = moveSpeed * (BT_RIGHT ? 1 : -1) * _modifier;
+	if (!BT_LEFT && !BT_RIGHT) dirX = 0;
+
+	var _on_ground = place_meeting(x, y + 1, collideWith);
+
+	if (_on_ground) {
+		if (dirY > 0) dirY = 0;
+		if (BT_UP) dirY = jumpSpeed;
+	}
+	else {
+		if (dirY < 0 && !BT_UP) {
+			dirY *= 0.5;
+		}
+		dirY = min(dirY + gravityForce, maxFallSpeed);
+	}
 }

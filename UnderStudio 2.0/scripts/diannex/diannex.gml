@@ -34,8 +34,20 @@ function dx_is_paused() {
 	return (global.dxInterpreter.state == DiannexInterpreterState.Paused);
 }
 
-function dx_getraw(def, key) {
+function dx_getdef(def, key) {
 	return global.dxInterpreter.getDefinition(string_concat(def, ".", key));
+}
+
+function dx_unpause() {
+	global.dxInterpreter.resumeScene();
+	
+	return true;
+}
+
+function dx_pause() {
+	global.dxInterpreter.pauseScene();
+	
+	return true;
 }
 
 function dx_runscene(scene) {

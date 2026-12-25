@@ -1,4 +1,5 @@
-// Retrieves the information of encounters
+/// @description Creates and returns the enemy instances for the current encounter.
+/// @returns {Array<Id.Instance>} Array of spawned enemy instances.
 function battle_retrieve_enemies() {
 	var _enemy = [];
 	switch (global.encounterID) {
@@ -11,132 +12,281 @@ function battle_retrieve_enemies() {
 	return _enemy;
 }
 
-// Sets flavor text
-function battle_set_menu_text(text) {
+/// @description Displays text immediately in the battle text box using the current speaker settings.
+/// @param {String} _text Text to display.
+function battle_set_menu_text(_text) {
 	with (obj_battlehandler) {
-        flavorText = text;
-        flavorFace = global.speakers.GetSpeakerData(flavorSpeaker, "Face");
-        flavorVoice = global.speakers.GetSpeakerData(flavorSpeaker, "Voice");
-        flavorFont = global.speakers.GetSpeakerData(flavorSpeaker, "Font");
-		
-        event_user(0);
-    }
+		flavorText = _text;
+		flavorFace = global.speakers.GetSpeakerData(flavorSpeaker, "Face");
+		flavorVoice = global.speakers.GetSpeakerData(flavorSpeaker, "Voice");
+		flavorFont = global.speakers.GetSpeakerData(flavorSpeaker, "Font");
+
+		event_user(0);
+	}
 }
 
-// Executes battle state once
+/// @description Sets the base flavor text restored whenever control returns to the battle buttons.
+/// @param {String} _text Flavor text to show on subsequent player turns.
+/// @param {Bool} [_update_now] If true, immediately updates the text currently shown in the box.
+function battle_set_flavor_text(_text, _update_now = false) {
+	with (obj_battlehandler) {
+		defaultFlavorText = _text;
+		if (_update_now) {
+			battle_set_menu_text(_text);
+		}
+	}
+}
+
+/// @description Runs a callback once for the current battle state.
+/// @param {Function} _function Callback to execute once.
 function battle_execute_once_in_state(_function) {
-	var bt = obj_battlehandler;
-	
-	if (!bt.state_executed_once) {
+	var _bt = obj_battlehandler;
+
+	if (!_bt.stateExecutedOnce) {
+		_bt.stateExecutedOnce = true;
 		_function();
-		bt.state_executed_once = true;
 	}
 }
 
-// Executes battle menu state once
+/// @description Runs a callback once for the current battle menu state.
+/// @param {Function} _function Callback to execute once.
 function battle_execute_once_in_menu(_function) {
-	var bt = obj_battlehandler;
-	
-	if (!bt.menu_executed_once) {
+	var _bt = obj_battlehandler;
+
+	if (!_bt.menuExecutedOnce) {
+		_bt.menuExecutedOnce = true;
 		_function();
-		bt.menu_executed_once = true;
 	}
 }
 
-// Executes enemy event from battle
-function battle_execute_enemy_event(enemy_no, event) {
-	var enemy = battleEnemies[enemy_no];
-	
-	if (instance_exists(enemy)) {
-		enemy.executeEnemyEvent(event);
+/// @description Triggers an event on a specific enemy in the encounter.
+/// @param {Real} _enemy_no Index of the enemy in battleEnemies.
+/// @param {Enum.ENEMY_EVENT} _event Enemy event to execute.
+function battle_execute_enemy_event(_enemy_no, _event) {
+	var _enemy = obj_battlehandler.battleEnemies[_enemy_no];
+
+	if (instance_exists(_enemy)) {
+		_enemy.executeEnemyEvent(_event);
 	}
 }
 
-// Creates a speech bubble
-function battle_create_speechbubble(_x, _y, text, width, height) {
-	speech_bubble = instance_create_depth(_x, _y, 0, obj_battlespeechbubblehandler);
-	speech_bubble.writer_text = text;
-	speech_bubble.width = width;
-	speech_bubble.height = height;
-	
-	return speech_bubble;
+/// @description Creates and configures an enemy speech bubble instance.
+/// @param {Real} _x Horizontal position.
+/// @param {Real} _y Vertical position.
+/// @param {String} _text Text to display in the bubble.
+/// @param {Real} _width Bubble width.
+/// @param {Real} _height Bubble height.
+/// @returns {Id.Instance} The created speech bubble instance.
+function battle_create_speechbubble(_x, _y, _text, _width, _height) {
+	var _speech_bubble = instance_create_depth(_x, _y, 0, obj_battlespeechbubblehandler);
+	_speech_bubble.writer_text = _text;
+	_speech_bubble.width = _width;
+	_speech_bubble.height = _height;
+
+	return _speech_bubble;
 }
 
-function battle_accumulate_rewards(xp, gold) {
+/// @description Adds EXP and GOLD to the pending encounter rewards.
+/// @param {Real} _xp EXP to add.
+/// @param {Real} _gold GOLD to add.
+function battle_accumulate_rewards(_xp, _gold) {
 	with (obj_battlehandler) {
-		reward_xp += xp;
-		reward_gold += gold;
+		rewardXp += _xp;
+		rewardGold += _gold;
 	}
 }
 
-// Removes an enemy from the list
-function battle_remove_enemy(enemy_no) {
+/// @description Removes an enemy from the active encounter list and clamps selectionEnemy.
+/// @param {Real} _enemy_no Index of the enemy to remove.
+function battle_remove_enemy(_enemy_no) {
 	with (obj_battlehandler) {
-		battleEnemies = array_delete(battleEnemies, enemy_no, 1);
+		array_delete(battleEnemies, _enemy_no, 1);
+		var _remaining = array_length(battleEnemies);
+		selectionEnemy = (_remaining > 0) ? clamp(selectionEnemy, 0, _remaining - 1) : 0;
 	}
 }
 
-// Checks if any enemies exist in the list
+/// @description Checks whether at least one enemy remains in battle.
+/// @returns {Bool} True if battleEnemies is not empty.
 function battle_enemy_exists() {
 	return array_length(obj_battlehandler.battleEnemies) != 0;
 }
 
-// Gets the selected battle enemy
+/// @description Gets the index of the currently selected enemy.
+/// @returns {Real} Selected enemy index.
 function battle_get_selected_enemy() {
-	return obj_battlehandler.selection_enemy;
+	return obj_battlehandler.selectionEnemy;
 }
 
-// Sets the battle state
-function battle_set_state(state) {
+/// @description Switches the battle state and resets its one-shot guard.
+/// @param {Enum.BATTLE_STATE} _state Target battle state.
+function battle_set_state(_state) {
 	with (obj_battlehandler) {
-		self.state = state;
-		state_executed_once = false;
+		self.state = _state;
+		stateExecutedOnce = false;
 	}
 }
 
-// Sets the next battle state
-function battle_set_next_state(state) {
+/// @description Stores the next battle state to transition into.
+/// @param {Enum.BATTLE_STATE} _state Upcoming battle state.
+function battle_set_next_state(_state) {
 	with (obj_battlehandler) {
-		state_next = state;
+		stateNext = _state;
 	}
 }
 
-// Gets the next battle state
+/// @description Retrieves the queued next battle state.
+/// @returns {Enum.BATTLE_STATE|Undefined} Queued battle state.
 function battle_get_next_state() {
-	return obj_battlehandler.state_next;
+	return obj_battlehandler.stateNext;
 }
 
-// Sets the battle menu
-function battle_set_menu(menu) {
+/// @description Switches the battle menu state and resets its one-shot guard.
+/// @param {Enum.BATTLE_MENU} _menu Target battle menu.
+function battle_set_menu(_menu) {
 	with (obj_battlehandler) {
-		self.menu = menu;
-		menu_executed_once = false;
+		self.menu = _menu;
+		menuExecutedOnce = false;
 	}
 }
 
-// Sets the next battle menu
-function battle_set_next_menu(state) {
+/// @description Freezes battle UI and input by clearing menu text and switching to BATTLE_STATE.NONE.
+function battle_lock_none() {
 	with (obj_battlehandler) {
-		menu_next = state;
+		drawMenuText("");
+		highlightButtons = false;
+		battle_get_soul().visible = false;
+		if (instance_exists(flavorWriter)) {
+			instance_destroy(flavorWriter);
+		}
+		battle_set_menu(BATTLE_MENU.NONE);
+		battle_set_state(BATTLE_STATE.NONE);
 	}
 }
 
-// Gets the next battle menu
+/// @description Locks the battle UI, runs a cutscene, and queues the state to enter afterward.
+/// @param {String} _scene_name Cutscene identifier passed to dx_runscene.
+/// @param {Enum.BATTLE_STATE} [_next_state] State to transition into once the cutscene ends.
+function battle_run_cutscene(_scene_name, _next_state = BATTLE_STATE.TURN_PREPARATION) {
+	with (obj_battlehandler) {
+		drawMenuText("");
+		highlightButtons = false;
+		battle_get_soul().visible = false;
+		if (instance_exists(flavorWriter)) {
+			instance_destroy(flavorWriter);
+		}
+		cutsceneStarted = false;
+		battle_set_next_state(_next_state);
+		battle_set_menu(BATTLE_MENU.NONE);
+		battle_set_state(BATTLE_STATE.CUTSCENE);
+	}
+	dx_runscene(_scene_name);
+}
+
+/// @description Displays post-action result text and optionally runs a callback when confirmed.
+/// @param {String} _text Action result text to display.
+/// @param {Function|Undefined} [_completion] Optional callback invoked when the player confirms the text.
+function battle_set_action_result(_text, _completion = undefined) {
+	with (obj_battlehandler) {
+		drawMenuText("");
+		highlightButtons = false;
+		battle_get_soul().visible = false;
+		actionResultCompletion = _completion;
+		battle_set_menu(BATTLE_MENU.ACTION_RESULT);
+		battle_set_menu_text(_text);
+	}
+}
+
+/// @description Finishes the current action result text and advances to the callback or enemy turn.
+function battle_complete_action_result() {
+	with (obj_battlehandler) {
+		if (instance_exists(flavorWriter)) {
+			instance_destroy(flavorWriter);
+		}
+
+		var _completion = actionResultCompletion;
+		actionResultCompletion = undefined;
+		if (_completion != undefined) {
+			method_call(_completion, []);
+		}
+		else {
+			battle_set_state(BATTLE_STATE.TURN_PREPARATION);
+		}
+	}
+}
+
+/// @description Returns an Undertale flee message, or the reward summary if EXP or GOLD were earned.
+/// @returns {String} Flee result text with optional string_ext placeholders.
+function battle_get_flee_text() {
+	if (obj_battlehandler.rewardXp > 0 || obj_battlehandler.rewardGold > 0) {
+		return "* Ran away with {0} EXP\n  and {1} GOLD.";
+	}
+
+	var _roll = round(random(20));
+	if (_roll == 0 || _roll == 1) return "* I'm outta here.";
+	if (_roll == 2) return "* I've got better to do.";
+	if (_roll == 3) return "* Don't slow me down.";
+	return "* Escaped...";
+}
+
+/// @description Checks whether at least one active enemy can be spared.
+/// @returns {Bool} True if any enemy in battleEnemies has enemySpareable set to true.
+function battle_has_spareable_enemy() {
+	var _enemies = obj_battlehandler.battleEnemies;
+	for (var _i = 0; _i < array_length(_enemies); _i++) {
+		if (instance_exists(_enemies[_i]) && _enemies[_i].enemySpareable) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/// @description Ends the encounter with a custom result message.
+/// @param {String} _text Result message displayed in BATTLE_STATE.RESULT.
+function battle_end_with_text(_text) {
+	with (obj_battlehandler) {
+		resultText = _text;
+		battleEnded = true;
+		battle_set_state(BATTLE_STATE.RESULT);
+	}
+}
+
+/// @description Stores the next battle menu to transition into.
+/// @param {Enum.BATTLE_MENU} _menu Upcoming battle menu.
+function battle_set_next_menu(_menu) {
+	with (obj_battlehandler) {
+		menuNext = _menu;
+	}
+}
+
+/// @description Retrieves the queued next battle menu.
+/// @returns {Enum.BATTLE_MENU|Undefined} Queued battle menu.
 function battle_get_next_menu() {
-	return obj_battlehandler.menu_next;
+	return obj_battlehandler.menuNext;
 }
 
-// Updates battle board
+/// @description Updates the battle board position and dimensions.
+/// @param {Real} _x Center X position.
+/// @param {Real} _y Center Y position.
+/// @param {Real} _w Half-width.
+/// @param {Real} _h Half-height.
+/// @returns {Any} Return value from obj_battleboardhandler.updatePosition.
 function battle_update_board(_x, _y, _w, _h) {
 	return obj_battleboardhandler.updatePosition(_x, _y, _w, _h);
 }
 
-// Gets the battle soul
+/// @description Updates the battle board position and dimensions to their original ones.
+function battle_reset_board() {
+	return battle_update_board(320, 320, 283, 65);
+}
+
+/// @description Gets the battle soul object asset.
+/// @returns {Asset.GMObject} The obj_battleheart object.
 function battle_get_soul() {
 	return obj_battleheart;
 }
 
-// Centers the battle soul to the battle board
+/// @description Moves the battle soul to the center of the battle board.
 function battle_center_soul_pos() {
 	if (instance_exists(battle_get_soul())) {
 		obj_battleheart.x = obj_battleboardhandler._x;
@@ -144,16 +294,22 @@ function battle_center_soul_pos() {
 	}
 }
 
-function battle_set_state_condition(condition_type, func, func_args) {
-	switch (condition_type) {
+/// @description Assigns a predicate function and arguments for a battle state transition condition.
+/// @param {Enum.BATTLE_STATE_CONDITION} _condition_type Condition slot to configure.
+/// @param {Function} _func Predicate returning a boolean.
+/// @param {Array} _func_args Arguments passed to _func via method_call.
+function battle_set_state_condition(_condition_type, _func, _func_args) {
+	switch (_condition_type) {
 		case BATTLE_STATE_CONDITION.TO_TURN:
-			obj_battlehandler.state_condition_to_turn = func;
-			obj_battlehandler.state_condition_to_turn_args = func_args;
+			obj_battlehandler.stateConditionToTurn = _func;
+			obj_battlehandler.stateConditionToTurnArgs = _func_args;
 			break;
 	}
 }
 
-// Calculates damage depending on player stats
-function battle_calculate_dmg(dmg) {
-	return floor((global.playerAT + global.playerATWeapon + floor(median(10, global.playerHP._max, 90) - 10) / 10) * dmg);
+/// @description Calculates battle damage based on current player stats.
+/// @param {Real} _dmg Base damage multiplier.
+/// @returns {Real} Calculated integer damage.
+function battle_calculate_dmg(_dmg) {
+	return floor((global.playerAT + global.playerATWeapon + floor(median(10, global.playerHP._max, 90) - 10) / 10) * _dmg);
 }

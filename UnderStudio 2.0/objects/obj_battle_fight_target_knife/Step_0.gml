@@ -13,7 +13,7 @@ accuracy = clamp(accuracy, 0, 1);
 
 var _battle = obj_battlehandler;
 if (BT_ENTER_P && !targetHitExecutedOnce) {
-	var _enemy = _battle.battleEnemies[_battle.selection_enemy];
+	var _enemy = _battle.battleEnemies[_battle.selectionEnemy];
 	var _sliceX = _enemy.x, _sliceY = _enemy.y - (_enemy.sprite_height / 2);
 	
 	tween_destroy(id, "barX");
@@ -22,9 +22,9 @@ if (BT_ENTER_P && !targetHitExecutedOnce) {
 	// Timer for after the attack animation had been finished
 	timer_set(function () {
 		battle_set_menu(battle_get_next_menu());
-	}, 35, []);
+	}, 30, []);
 	
-	_battle.damage_accuracy = accuracy;
+	_battle.damageAccuracy = accuracy;
 	
 	alarm[0] = 60;
 	targetHitExecutedOnce = true;

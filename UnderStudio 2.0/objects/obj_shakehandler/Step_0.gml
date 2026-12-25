@@ -31,6 +31,8 @@ if (shake_active && instance_exists(shake_target)) {
 	// Stop when both done
 	if (shake_curr_x <= 0 && shake_curr_y <= 0) {
 		shake_active = false;
+		shake_target.x = target_init_x;
+		shake_target.y = target_init_y;
 		instance_destroy(); // auto-remove when finished
 	}
 }

@@ -1,59 +1,62 @@
 /// @description Initialize
 
-// State Machine
 state = BATTLE_STATE.BUTTON;
-state_next = undefined;
-state_executed_once = false;
+stateNext = undefined;
+stateExecutedOnce = false;
 
-// State Conditions
-state_condition_to_turn_args = []; // Condition before going inside a turn
-state_condition_to_turn = function () {
+stateConditionToTurnArgs = [];
+
+/// @description Default condition evaluated before entering an enemy turn.
+/// @returns {Bool} True when ready to enter the turn.
+stateConditionToTurn = function() {
 	return true;
 }
 
 menu = BATTLE_MENU.NONE;
-menu_next = undefined;
-menu_executed_once = false;
+menuNext = undefined;
+menuExecutedOnce = false;
 
-// Selections
-selection_button = 0;
-selection_enemy = 0;
-selection_act = [0, 0];
-selection_item = [0, 0];
-selection_spare = 0;
+selectionButton = 0;
+selectionEnemy = 0;
+selectionAct = [0, 0];
+selectionItem = [0, 0];
+selectionSpare = 0;
+actionResultCompletion = undefined;
 
 flavorWriter = noone;
 flavorText = "* Monsters block the way!";
+defaultFlavorText = flavorText;
 flavorSpeaker = "none_alt";
-resultText = "* YOU WON!\n* You earned {0} EXP and {1} GOLD."
+resultText = "* YOU WON!\n* You earned {0} EXP and {1} GOLD.";
 
-// Rewards
-reward_xp = 0;
-reward_gold = 0;
+rewardXp = 0;
+rewardGold = 0;
 
-// Other
-highlight_buttons = false;
-battle_ended = false;
-damage_accuracy = 0;
+highlightButtons = false;
+battleEnded = false;
+damageAccuracy = 0;
 battleSong = song_load("battle");
+cutsceneStarted = false;
 
-// Flavor speaker specific properties
 flavorFace = undefined;
 flavorVoice = undefined;
 flavorFont = fnt_main;
 
 flavorActionText = "";
+flavorActionTextRight = "";
 
 battleEnemies = [];
 
-// FUNCTIONS
-screen_fade(1,0,15); // Fade the screen
-song_play(battleSong); // Play the battle song
+screen_fade(1, 0, 15);
+song_play(battleSong);
 battle_set_menu_text(flavorText);
 
-// OTHER
 event_user(1);
 
-drawMenuText = function (text) {
-	flavorActionText = text;
+/// @description Sets the text drawn in the left and optional right columns of the battle box.
+/// @param {String} _text Left column menu text.
+/// @param {String} [_right_text] Right column menu text.
+drawMenuText = function(_text, _right_text = "") {
+	flavorActionText = _text;
+	flavorActionTextRight = _right_text;
 }

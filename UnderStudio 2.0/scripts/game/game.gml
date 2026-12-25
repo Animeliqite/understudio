@@ -4,6 +4,8 @@ function game_init(){
 		testing newly made stuff. Changing some variables might break the game, so be careful!
 	*/
 	
+	randomize();
+	
 	// BORDER
 	global.border = false; // Is the border enabled?_
 	global.borderSprites = {current: undefined, next: undefined}; // Border sprite struct
@@ -46,6 +48,7 @@ function game_init(){
 	// DIALOGUE
 	global.currSpeaker = "none";
 	speaker_init();
+	call_init();
 	
 	// AUDIO
 	audio_channel_num(128); // Set the maximum audio channel number
@@ -68,6 +71,7 @@ function game_init(){
 	global.playerATWeapon = 0; // The player's weapon attacking strength
 	global.playerDFArmor = 0; // The player's armor defending strength
 	global.playerInventory = ds_list_create(); // The player's inventory
+	item_init();
 	
 	// ENCOUNTER
 	global.encounterID = -1;
@@ -92,6 +96,8 @@ function game_init(){
 	
 	item_add(ITEM.MONSTER_CANDY);
 	item_add(ITEM.BUTTERSCOTCH_PIE);
+	
+	call_add(0);
 	
 	// Debug mode
 	#macro DEBUG true

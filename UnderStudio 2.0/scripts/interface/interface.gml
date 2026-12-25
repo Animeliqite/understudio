@@ -1,366 +1,537 @@
-/// @function draw_text_extended(x, y, text, args)
-/// @description Draws text with special commands and automatic word wrapping.
-/// @param {Real} x The starting x-coordinate.
-/// @param {Real} y The starting y-coordinate.
-/// @param {String} text The text to draw, including commands like [color:red].
-/// @param {Struct} args A struct containing all drawing arguments.
-/*
-    args struct format:
-    {
-        halign:         Text alignment (fa_left, fa_center, fa_right),
-        valign:         Text alignment (fa_top, fa_middle, fa_bottom),
-        size:           Overall text scale multiplier,
-        visible:        The amount of characters to show (for typewriter effects),
-        font:           The font asset to use,
-        alpha:          The overall text transparency (0-1),
-        color:          The default text color,
-        effect:         The default effect ("none", "wavy", "shaky"),
-		letter_width:   Letter width in pixels
-		letter_height:  Letter height in pixels
-        letter_spacing: Multiplier for space between letters,
-        line_spacing:   Multiplier for space between lines,
-        line_break:     The width in pixels at which to wrap text. -1 to disable.
-    }
-*/
+/// @description Draws text with inline [key:value] commands, word wrapping, and full alignment.
+/// @param {Real} _x Starting X coordinate.
+/// @param {Real} _y Starting Y coordinate.
+/// @param {String} _text Text to draw, supporting [color:...], [effect:...], and [size:...].
+/// @param {Struct} _args Drawing configuration struct.
 function draw_text_extended(_x, _y, _text, _args) {
+	var _font = struct_exists(_args, "font") ? struct_get(_args, "font") : fnt_main;
+	var _halign = struct_exists(_args, "halign") ? struct_get(_args, "halign") : fa_left;
+	var _valign = struct_exists(_args, "valign") ? struct_get(_args, "valign") : fa_top;
+	var _size = struct_exists(_args, "size") ? struct_get(_args, "size") : 1;
+	var _visible = struct_exists(_args, "visible") ? struct_get(_args, "visible") : string_length(_text);
+	var _alpha = struct_exists(_args, "alpha") ? struct_get(_args, "alpha") : 1;
+	var _color = struct_exists(_args, "color") ? struct_get(_args, "color") : c_white;
+	var _effect = struct_exists(_args, "effect") ? struct_get(_args, "effect") : "none";
+	var _letter_width = struct_exists(_args, "letter_width") ? struct_get(_args, "letter_width") : -1;
+	var _letter_height = struct_exists(_args, "letter_height") ? struct_get(_args, "letter_height") : -1;
+	var _letter_spacing = struct_exists(_args, "letter_spacing") ? struct_get(_args, "letter_spacing") : 0;
+	var _line_spacing = struct_exists(_args, "line_spacing") ? struct_get(_args, "line_spacing") : 1;
+	var _line_break = struct_exists(_args, "line_break") ? struct_get(_args, "line_break") : -1;
+	var _text_style = struct_exists(_args, "text_style") ? struct_get(_args, "text_style") : "default";
+	var _outline_size = struct_exists(_args, "outline_size") ? struct_get(_args, "outline_size") : 2;
+	var _shadow_size = struct_exists(_args, "shadow_size") ? struct_get(_args, "shadow_size") : 1;
 
-    // --- 1. ARGUMENT & STATE INITIALIZATION ---
-    
-    // Set drawing properties from the args struct
-    draw_set_font(_args.font);
-    draw_set_halign(_args.halign);
-    draw_set_valign(_args.valign);
+	draw_set_font(_font);
+	draw_set_halign(fa_left);
+	draw_set_valign(fa_top);
 
-    var _line_height = (_args.letter_height != -1 ? _args.letter_height : string_height(" ")) * _args.line_spacing;
-    
-    // Pre-calculate the total width of each line for alignment
-    var _lines_meta = [];
-    if (_args.halign != fa_left) {
-        _lines_meta = _calculate_line_widths(_text, _args);
-    }
+	var _dimensions = _calculate_text_dimensions(_text, _args);
+	var _line_metas = _dimensions.lines;
+	var _total_height = _dimensions.total_height;
 
-    // Adjust starting X based on horizontal alignment for the first line
-    var _draw_x_start = _x;
-    if (_args.halign == fa_center) {
-        if (array_length(_lines_meta) > 0) _draw_x_start -= _lines_meta[0].width / 2;
-    } else if (_args.halign == fa_right) {
-        if (array_length(_lines_meta) > 0) _draw_x_start -= _lines_meta[0].width;
-    }
-    
-    // Current drawing position and state
-    var _draw_x = _draw_x_start;
-    var _draw_y = _y;
-    var _chars_drawn = 0;
-    var _line_index = 0;
-    
-    // Active drawing state, initialized from args
-    var _current_color = _args.color;
-    var _current_alpha = _args.alpha;
-    var _current_size = _args.size;
-    var _current_effect = _args.effect;
-    var _has_line_break = (_args.line_break ?? -1) > 0;
-    
-    // --- 2. MAIN DRAWING LOOP ---
+	var _draw_y = _y;
+	if (_valign == fa_middle) {
+		_draw_y -= _total_height / 2;
+	}
+	else if (_valign == fa_bottom) {
+		_draw_y -= _total_height;
+	}
 
-    var i = 1;
-    while (i <= string_length(_text)) {
-        
-        if (_chars_drawn >= _args.visible) break;
+	var _draw_x = _x;
+	var _line_index = 0;
+	if (array_length(_line_metas) > 0) {
+		if (_halign == fa_center) {
+			_draw_x = _x - (_line_metas[0].width / 2);
+		}
+		else if (_halign == fa_right) {
+			_draw_x = _x - _line_metas[0].width;
+		}
+	}
+	var _line_start_x = _draw_x;
 
-        var _char = string_char_at(_text, i);
+	var _current_color = _color;
+	var _current_size = _size;
+	var _current_effect = _effect;
+	var _has_line_break = _line_break > 0;
+	var _chars_drawn = 0;
+	var _text_len = string_length(_text);
 
-        // --- 2A. COMMAND PARSING ---
-        if (_char == "[") {
-            var _command_end = string_pos_ext("]", _text, i); // CORRECTED
-            if (_command_end > 0) {
-                var _command_str = string_copy(_text, i + 1, _command_end - i - 1);
-                var _colon_pos = string_pos(":", _command_str);
-                
-                if (_colon_pos > 0) {
-                    var _key = string_lower(string_copy(_command_str, 1, _colon_pos - 1));
-                    var _value = string_lower(string_copy(_command_str, _colon_pos + 1, string_length(_command_str)));
-                    
-                    switch (_key) {
-                        case "color": _current_color = get_color_from_string(_value); break;
-                        case "effect": _current_effect = _value; break;
-                        case "size": _current_size = real(_value) * _args.size; break;
-                    }
-                }
-                i = _command_end + 1; // Jump parser past the command
-                continue;
-            }
-        }
+	var _i = 1;
+	while (_i <= _text_len) {
+		if (_chars_drawn >= _visible) break;
 
-        // --- 2B. HANDLE NEWLINES & SPACES ---
-        if (_char == "\n") {
-            _line_index++;
-            _draw_y += _line_height * _current_size;
-            _draw_x = _x; // Reset X for the new line
-            // Re-apply alignment for the new line
-            if (_args.halign == fa_center) {
-                if (array_length(_lines_meta) > _line_index) _draw_x -= _lines_meta[_line_index].width / 2;
-            } else if (_args.halign == fa_right) {
-                if (array_length(_lines_meta) > _line_index) _draw_x -= _lines_meta[_line_index].width;
-            }
-            i++;
-            continue;
-        }
-        
-        if (_char == " ") {
-            _draw_x += (_args.letter_width != -1 ? _args.letter_width : string_width(_word_char)) * _current_size;
-            _chars_drawn++;
-            i++;
-            continue;
-        }
+		var _char = string_char_at(_text, _i);
 
-        // --- 2C. WORD WRAPPING LOGIC ---
-        var _word_end = string_pos_ext(" ", _text, i); // CORRECTED
-        var _newline_pos = string_pos_ext("\n", _text, i); // CORRECTED
-        if (_word_end == 0) _word_end = string_length(_text) + 1;
-        if (_newline_pos > 0 && _newline_pos < _word_end) _word_end = _newline_pos;
+		if (_char == "\n") {
+			_draw_y += _line_metas[_line_index].height;
+			_line_index++;
+			_draw_x = _x;
+			if (array_length(_line_metas) > _line_index) {
+				if (_halign == fa_center) {
+					_draw_x = _x - (_line_metas[_line_index].width / 2);
+				}
+				else if (_halign == fa_right) {
+					_draw_x = _x - _line_metas[_line_index].width;
+				}
+			}
+			_line_start_x = _draw_x;
+			_i++;
+			continue;
+		}
 
-        var _word = string_copy(_text, i, _word_end - i);
-        var _word_width = _calculate_word_width(_word, _current_size, _args);
+		if (_char == " ") {
+			var _space_width = (_letter_width != -1 ? _letter_width : string_width(" "));
+			_draw_x += _space_width * _current_size;
+			_chars_drawn++;
+			_i++;
+			continue;
+		}
 
-        if (_has_line_break && (_draw_x + _word_width) > (_draw_x_start + _args.line_break) && _draw_x > _draw_x_start) {
-            _line_index++;
-            _draw_y += _line_height * _current_size;
-            _draw_x = _x; // Reset X for the new line
-            // Re-apply alignment for the new line
-            if (_args.halign == fa_center) {
-                if (array_length(_lines_meta) > _line_index) _draw_x -= _lines_meta[_line_index].width / 2;
-            } else if (_args.halign == fa_right) {
-                if (array_length(_lines_meta) > _line_index) _draw_x -= _lines_meta[_line_index].width;
-            }
-        }
+		var _word_end = string_pos_ext(" ", _text, _i);
+		var _newline_pos = string_pos_ext("\n", _text, _i);
+		if (_word_end == 0) _word_end = _text_len + 1;
+		if (_newline_pos > 0 && _newline_pos < _word_end) _word_end = _newline_pos;
 
-        // --- 2C. DRAW WORD CHARACTER BY CHARACTER (WITH COMMAND PARSING) ---
-        var j = 1;
-        while (j <= string_length(_word)) {
-            if (_chars_drawn >= _args.visible) break;
-            
-            var _word_char = string_char_at(_word, j);
-            
-            // *** BUG FIX: PARSE COMMANDS INSIDE THE WORD ***
-            if (_word_char == "[") {
-                var _command_end = string_pos_ext("]", _word, j);
-                if (_command_end > 0) {
-                    var _command_str = string_copy(_word, j + 1, _command_end - j - 1);
-                    var _colon_pos = string_pos(":", _command_str);
-                    
-                    if (_colon_pos > 0) {
-                        var _key = string_lower(string_copy(_command_str, 1, _colon_pos - 1));
-                        var _value = string_lower(string_copy(_command_str, _colon_pos + 1, string_length(_command_str)));
-                        
-                        switch (_key) {
-                            case "color": _current_color = get_color_from_string(_value); break;
-                            case "effect": _current_effect = _value; break;
-                            case "size": _current_size = real(_value) * _args.size; break;
-                        }
-                    }
-                    j = _command_end + 1; // Jump parser past the command
-                    continue;
-                }
-            }
+		var _word = string_copy(_text, _i, _word_end - _i);
+		var _word_width = _calculate_word_dimensions(_word, _current_size, _args).width;
 
-            // It's a normal character, draw it
-            var _char_width = (_args.letter_width != -1 ? _args.letter_width : string_width(_word_char)); 
-            var _x_offset = 0;
-            var _y_offset = 0;
-            
-            switch (_current_effect) {
-                case "shaky":
-                    _x_offset = random_range(-1, 1) * _current_size;
-                    _y_offset = random_range(-1, 1) * _current_size;
-                    break;
+		if (_has_line_break && (_draw_x + _word_width) > (_line_start_x + _line_break) && _draw_x > _line_start_x) {
+			_draw_y += _line_metas[_line_index].height;
+			_line_index++;
+			_draw_x = _x;
+			if (array_length(_line_metas) > _line_index) {
+				if (_halign == fa_center) {
+					_draw_x = _x - (_line_metas[_line_index].width / 2);
+				}
+				else if (_halign == fa_right) {
+					_draw_x = _x - _line_metas[_line_index].width;
+				}
+			}
+			_line_start_x = _draw_x;
+		}
+
+		var _j = 1;
+		var _word_len = string_length(_word);
+		while (_j <= _word_len) {
+			if (_chars_drawn >= _visible) break;
+
+			var _word_char = string_char_at(_word, _j);
+
+			if (_word_char == "[") {
+				var _command_end = string_pos_ext("]", _word, _j);
+				if (_command_end > 0) {
+					var _command_str = string_copy(_word, _j + 1, _command_end - _j - 1);
+					var _command = _parse_extended_text_command(_command_str, _current_size, _size);
+					if (_command.handled) {
+						switch (_command.kind) {
+							case "color": _current_color = _command.color; break;
+							case "effect": _current_effect = _command.effect; break;
+							case "size": _current_size = _command.size; break;
+						}
+						_j = _command_end + 1;
+						continue;
+					}
+				}
+			}
+
+			var _char_width = (_letter_width != -1 ? _letter_width : string_width(_word_char));
+			var _x_offset = 0;
+			var _y_offset = 0;
+
+			switch (_current_effect) {
+				case "shaky":
+					_x_offset = random_range(-1, 1) * _current_size;
+					_y_offset = random_range(-1, 1) * _current_size;
+					break;
 				case "part_shaky":
 					if (random(100) > 98) {
-	                    _x_offset = random_range(-1, 1) * _current_size;
-	                    _y_offset = random_range(-1, 1) * _current_size;
+						_x_offset = random_range(-1, 1) * _current_size;
+						_y_offset = random_range(-1, 1) * _current_size;
 					}
-					else {
-						_x_offset = 0;
-	                    _y_offset = 0;
-					}
-                    break;
-                case "wavy":
-                    _x_offset = cos((current_time / 250) + (_draw_x / 20)) * 2 * _current_size;
-                    _y_offset = sin((current_time / 250) + (_draw_x / 20)) * 2 * _current_size;
-                    break;
-            }
-			
-            draw_ftext(_draw_x + _x_offset, _draw_y + _y_offset, _word_char, _args.font, _current_color, _args.alpha, _current_size, _current_size, 0);
-			
-            _draw_x += (_char_width * _current_size) + _args.letter_spacing;
-            _chars_drawn++;
-            j++;
-        }
-        
-        i = _word_end; // Move main index past the word we just drew
-    }
-    
-    draw_set_halign(fa_left);
-    draw_set_valign(fa_top);
-    draw_set_alpha(1);
-    draw_set_color(c_white);
-}
+					break;
+				case "wavy":
+					_x_offset = cos((current_time / 250) + (_draw_x / 20)) * 2 * _current_size;
+					_y_offset = sin((current_time / 250) + (_draw_x / 20)) * 2 * _current_size;
+					break;
+			}
 
-// --- 3. HELPER FUNCTIONS ---
+			switch (_text_style) {
+				case "outline":
+					draw_ftext_outline(_draw_x + _x_offset, _draw_y + _y_offset, _word_char, _font, _current_color, _alpha, _current_size, _current_size, 0, fa_left, fa_top, _outline_size);
+					break;
+				case "shadow":
+					draw_ftext_shadow(_draw_x + _x_offset, _draw_y + _y_offset, _word_char, _font, _current_color, _alpha, _current_size, _current_size, 0, fa_left, fa_top, _shadow_size);
+					break;
+				default:
+					draw_ftext(_draw_x + _x_offset, _draw_y + _y_offset, _word_char, _font, _current_color, _alpha, _current_size, _current_size, 0);
+					break;
+			}
 
-/// @function _calculate_word_width(word, start_size, args)
-/// @description Calculates the rendered width of a single word, including commands.
-function _calculate_word_width(_word, _start_size, _args) {
-    var _width = 0;
-    var _size = _start_size;
-    for (var k = 1; k <= string_length(_word); k++) {
-        var _char = string_char_at(_word, k);
-        if (_char == "[") {
-            var _cmd_end = string_pos_ext("]", _word, k); // CORRECTED
-            if (_cmd_end > 0) {
-                var _cmd_str = string_copy(_word, k + 1, _cmd_end - k - 1);
-                var _col_pos = string_pos(":", _cmd_str);
-                if (_col_pos > 0) {
-                    var _key = string_lower(string_copy(_cmd_str, 1, _col_pos - 1));
-                    if (_key == "size") {
-                        var _val = string_copy(_cmd_str, _col_pos + 1, string_length(_cmd_str));
-                        _size = real(_val) * _args.size;
-                    }
-                }
-                k = _cmd_end;
-                continue;
-            }
-        }
-        _width += ((_args.letter_width != -1 ? _args.letter_width : string_width(_char)) * _size) + _args.letter_spacing;
-    }
-    return _width;
-}
+			_draw_x += (_char_width * _current_size) + _letter_spacing;
+			_chars_drawn++;
+			_j++;
+		}
 
-/// @function _calculate_line_widths(text, args)
-/// @description Pre-calculates the width of each wrapped line for alignment.
-function _calculate_line_widths(_text, _args) {
-    var _lines = [];
-    var _line_width = 0;
-    var _current_size = _args.size;
-    var _has_line_break = (_args.line_break ?? -1) > 0;
-    var i = 1;
-    while (i <= string_length(_text)) {
-        var _char = string_char_at(_text, i);
-        if (_char == "[") {
-            var _cmd_end = string_pos_ext("]", _text, i); // CORRECTED
-            if (_cmd_end > 0) {
-                var _cmd_str = string_copy(_text, i + 1, _cmd_end - i - 1);
-                var _col_pos = string_pos(":", _cmd_str);
-                if (_col_pos > 0) {
-                    var _key = string_lower(string_copy(_cmd_str, 1, _col_pos - 1));
-                    if (_key == "size") {
-                        var _val = string_copy(_cmd_str, _col_pos + 1, string_length(_cmd_str));
-                        _current_size = real(_val) * _args.size;
-                    }
-                }
-                i = _cmd_end + 1;
-                continue;
-            }
-        }
-        
-        if (_char == "\n") {
-            array_push(_lines, { width: _line_width });
-            _line_width = 0;
-            i++;
-            continue;
-        }
-        
-        if (_char == " ") {
-            _line_width += string_width(" ") * _current_size;
-            i++;
-            continue;
-        }
-
-        var _word_end = string_pos_ext(" ", _text, i); // CORRECTED
-        var _newline_pos = string_pos_ext("\n", _text, i); // CORRECTED
-        if (_word_end == 0) _word_end = string_length(_text) + 1;
-        if (_newline_pos > 0 && _newline_pos < _word_end) _word_end = _newline_pos;
-        
-        var _word = string_copy(_text, i, _word_end - i);
-        var _word_width = _calculate_word_width(_word, _current_size, _args);
-
-        if (_has_line_break && (_line_width + _word_width) > _args.line_break && _line_width > 0) {
-            array_push(_lines, { width: _line_width });
-            _line_width = 0;
-        }
-
-        _line_width += _word_width;
-        i = _word_end;
-    }
-    array_push(_lines, { width: _line_width });
-    return _lines;
-}
-
-
-/// @function get_color_from_string(color_string)
-/// @description Converts a string name into a Game Maker color constant.
-function get_color_from_string(_color_string) {
-    switch (_color_string) {
-        case "white": return c_white;
-        case "black": return c_black;
-        case "red": return c_red;
-        case "green": return c_green;
-        case "blue": return c_blue;
-        case "yellow": return c_yellow;
-        case "aqua": return c_aqua;
-        case "fuchsia": return c_fuchsia;
-        case "orange": return c_orange;
-        case "purple": return c_purple;
-        case "lime": return c_lime;
-        case "maroon": return c_maroon;
-        case "navy": return c_navy;
-        case "olive": return c_olive;
-        case "teal": return c_teal;
-        case "gray": return c_gray;
-        case "silver": return c_silver;
-        default: return c_white; // Default if color not found
-    }
-}
-
-
-function draw_ftext(_x, _y, text, font = fnt_main, color = c_white, alpha = 1, xscale = 1, yscale = 1, angle = 0, halign = fa_left, valign = fa_top) {
-	// Initialize the variables
-	var prevFont = draw_get_font(),
-		prevAlpha = draw_get_alpha(),
-		prevColor = draw_get_color(),
-		prevHAlign = draw_get_halign(),
-		prevVAlign = draw_get_valign();
-	
-	// Initialize everything
-	draw_set_font(font);
-	draw_set_halign(halign);
-	draw_set_valign(valign);
-	draw_set_alpha(alpha);
-	draw_set_color(color);
-	
-	// Draw the text
-	draw_text_transformed(_x, _y, text, xscale, yscale, angle);
-	
-	// Reset values
-	draw_set_font(prevFont);
-	draw_set_halign(prevHAlign);
-	draw_set_valign(prevVAlign);
-	draw_set_alpha(prevAlpha);
-	draw_set_color(prevColor);
-}
-
-function draw_box(_x1, _y1, _x2, _y2, outlineLength = 6, func = {sprite: undefined, borderColor: c_white, bgColor: c_black}) {
-	// Initialize the variables
-	var prevColor = draw_get_color();
-	
-	// Draw the box
-	if (is_undefined(func.sprite)) {
-		draw_set_color(func.borderColor);
-		draw_rectangle(_x1, _y1, _x2, _y2, false);
-		draw_set_color(func.bgColor);
-		draw_rectangle(_x1 + outlineLength, _y1 + outlineLength, _x2 - outlineLength, _y2 - outlineLength, false);
+		_i = _word_end;
 	}
-	else draw_sprite_stretched_ext(func.sprite, 0, _x1, _y1, _x2 - _x1, _y2 - _y1, c_white, 1);
-	
-	// Reset values
-	draw_set_color(prevColor);
+
+	draw_set_halign(fa_left);
+	draw_set_valign(fa_top);
+	draw_set_alpha(1);
+	draw_set_color(c_white);
+}
+
+/// @description Calculates line widths, line heights, and total block height for draw_text_extended.
+/// @param {String} _text Input text string.
+/// @param {Struct} _args Drawing configuration struct.
+/// @returns {Struct} Struct containing lines metadata array and total_height.
+function _calculate_text_dimensions(_text, _args) {
+	var _font = struct_exists(_args, "font") ? struct_get(_args, "font") : fnt_main;
+	var _base_size = struct_exists(_args, "size") ? struct_get(_args, "size") : 1;
+	var _letter_width = struct_exists(_args, "letter_width") ? struct_get(_args, "letter_width") : -1;
+	var _letter_height = struct_exists(_args, "letter_height") ? struct_get(_args, "letter_height") : -1;
+	var _line_spacing = max(0, struct_exists(_args, "line_spacing") ? struct_get(_args, "line_spacing") : 1);
+	var _line_break = struct_exists(_args, "line_break") ? struct_get(_args, "line_break") : -1;
+
+	draw_set_font(_font);
+	var _base_line_height = (_letter_height != -1 ? _letter_height : string_height(" "));
+	var _lines = [];
+	var _total_height = 0;
+	var _line_width = 0;
+	var _current_size = _base_size;
+	var _line_content_height = _base_line_height * _base_size;
+	var _has_line_break = _line_break > 0;
+	var _text_len = string_length(_text);
+
+	var _i = 1;
+	while (_i <= _text_len) {
+		var _char = string_char_at(_text, _i);
+
+		if (_char == "\n") {
+			var _line_h = _line_content_height * _line_spacing;
+			array_push(_lines, { width: _line_width, height: _line_h });
+			_total_height += _line_h;
+			_line_width = 0;
+			_line_content_height = _base_line_height * _base_size;
+			_i++;
+			continue;
+		}
+
+		if (_char == " ") {
+			var _space_width = (_letter_width != -1 ? _letter_width : string_width(" "));
+			_line_width += _space_width * _current_size;
+			_i++;
+			continue;
+		}
+
+		var _word_end = string_pos_ext(" ", _text, _i);
+		var _newline_pos = string_pos_ext("\n", _text, _i);
+		if (_word_end == 0) _word_end = _text_len + 1;
+		if (_newline_pos > 0 && _newline_pos < _word_end) _word_end = _newline_pos;
+
+		var _word = string_copy(_text, _i, _word_end - _i);
+		var _word_dims = _calculate_word_dimensions(_word, _current_size, _args);
+
+		if (_has_line_break && (_line_width + _word_dims.width) > _line_break && _line_width > 0) {
+			var _wrap_h = _line_content_height * _line_spacing;
+			array_push(_lines, { width: _line_width, height: _wrap_h });
+			_total_height += _wrap_h;
+			_line_width = 0;
+			_line_content_height = _base_line_height * _base_size;
+		}
+
+		_line_content_height = max(_line_content_height, _word_dims.max_height);
+		_line_width += _word_dims.width;
+		_current_size = _word_dims.final_size;
+		_i = _word_end;
+	}
+
+	var _final_h = _line_content_height * _line_spacing;
+	array_push(_lines, { width: _line_width, height: _final_h });
+	_total_height += _final_h;
+
+	return { lines: _lines, total_height: _total_height };
+}
+
+/// @description Measures a single word excluding recognized inline commands.
+/// @param {String} _word Word slice to measure.
+/// @param {Real} _start_size Active text scale entering the word.
+/// @param {Struct} _args Drawing configuration struct.
+/// @returns {Struct} Measured width, max_height, and final_size.
+function _calculate_word_dimensions(_word, _start_size, _args) {
+	var _base_size = struct_exists(_args, "size") ? struct_get(_args, "size") : 1;
+	var _letter_width = struct_exists(_args, "letter_width") ? struct_get(_args, "letter_width") : -1;
+	var _letter_height = struct_exists(_args, "letter_height") ? struct_get(_args, "letter_height") : -1;
+	var _letter_spacing = struct_exists(_args, "letter_spacing") ? struct_get(_args, "letter_spacing") : 0;
+	var _base_line_height = (_letter_height != -1 ? _letter_height : string_height(" "));
+
+	var _width = 0;
+	var _size = _start_size;
+	var _max_height = _base_line_height * _start_size;
+	var _word_len = string_length(_word);
+
+	var _i = 1;
+	while (_i <= _word_len) {
+		var _char = string_char_at(_word, _i);
+		if (_char == "[") {
+			var _cmd_end = string_pos_ext("]", _word, _i);
+			if (_cmd_end > 0) {
+				var _cmd_str = string_copy(_word, _i + 1, _cmd_end - _i - 1);
+				var _command = _parse_extended_text_command(_cmd_str, _size, _base_size);
+				if (_command.handled) {
+					if (_command.kind == "size") {
+						_size = _command.size;
+						_max_height = max(_max_height, _base_line_height * _size);
+					}
+					_i = _cmd_end + 1;
+					continue;
+				}
+			}
+		}
+
+		var _char_width = (_letter_width != -1 ? _letter_width : string_width(_char));
+		_width += (_char_width * _size) + _letter_spacing;
+		_max_height = max(_max_height, _base_line_height * _size);
+		_i++;
+	}
+
+	return { width: _width, max_height: _max_height, final_size: _size };
+}
+
+/// @description Parses a bracketed inline text command into a structured result.
+/// @param {String} _command_str Inner text inside square brackets.
+/// @param {Real} _current_size Active scale multiplier.
+/// @param {Real} _base_size Base text scale multiplier from _args.
+/// @returns {Struct} Parsed command metadata.
+function _parse_extended_text_command(_command_str, _current_size, _base_size) {
+	var _colon_pos = string_pos(":", _command_str);
+	if (_colon_pos <= 0) return { handled: false, kind: "", color: c_white, effect: "none", size: _current_size };
+
+	var _key = string_lower(string_copy(_command_str, 1, _colon_pos - 1));
+	var _value = string_copy(_command_str, _colon_pos + 1, string_length(_command_str));
+	var _result = {
+		handled: false,
+		kind: _key,
+		color: c_white,
+		effect: "none",
+		size: _current_size
+	};
+
+	switch (_key) {
+		case "color":
+			_result.handled = true;
+			_result.color = get_color_from_string(string_lower(_value));
+			break;
+		case "effect":
+			_result.handled = true;
+			_result.effect = string_lower(_value);
+			break;
+		case "size":
+			_result.handled = true;
+			_result.size = real(_value) * _base_size;
+			break;
+	}
+
+	return _result;
+}
+
+/// @description Converts a lowercase color name into a GameMaker color constant.
+/// @param {String} _color_string Color name such as "yellow" or "white".
+/// @returns {Constant.Color} Corresponding color constant, defaulting to c_white.
+function get_color_from_string(_color_string) {
+	switch (_color_string) {
+		case "white": return c_white;
+		case "black": return c_black;
+		case "red": return c_red;
+		case "green": return c_green;
+		case "blue": return c_blue;
+		case "yellow": return c_yellow;
+		case "aqua": return c_aqua;
+		case "fuchsia": return c_fuchsia;
+		case "orange": return c_orange;
+		case "purple": return c_purple;
+		case "lime": return c_lime;
+		case "maroon": return c_maroon;
+		case "navy": return c_navy;
+		case "olive": return c_olive;
+		case "teal": return c_teal;
+		case "gray": return c_gray;
+		case "silver": return c_silver;
+		default: return c_white;
+	}
+}
+
+/// @description Draws a filled pie/sector wedge starting from 12 o'clock.
+/// @param {Real} _x Center X coordinate.
+/// @param {Real} _y Center Y coordinate.
+/// @param {Real} _value Current progress value.
+/// @param {Real} _max Maximum progress value.
+/// @param {Constant.Color} _colour Fill color.
+/// @param {Real} _radius Wedge radius in pixels.
+/// @param {Real} _alpha Draw transparency (0-1).
+function draw_pie(_x, _y, _value, _max, _colour, _radius, _alpha) {
+	if (_value <= 0 || _max <= 0) return;
+
+	_x = floor(_x);
+	_y = floor(_y);
+
+	var _segments = 60;
+	var _percentage = clamp(_value / _max, 0, 1);
+	var _angle_step = 360 / _segments;
+	var _total_steps = floor(_segments * _percentage);
+
+	draw_set_alpha(_alpha);
+	draw_primitive_begin(pr_trianglefan);
+	draw_vertex_color(_x, _y, _colour, _alpha);
+
+	for (var _i = 0; _i <= _total_steps; _i++) {
+		var _angle = (_i * _angle_step) - 90;
+		draw_vertex_color(_x + lengthdir_x(_radius, _angle), _y + lengthdir_y(_radius, _angle), _colour, _alpha);
+	}
+
+	if (_percentage < 1) {
+		var _final_angle = (360 * _percentage) - 90;
+		draw_vertex_color(_x + lengthdir_x(_radius, _final_angle), _y + lengthdir_y(_radius, _final_angle), _colour, _alpha);
+	}
+
+	draw_primitive_end();
+	draw_set_alpha(1);
+}
+
+/// @description Draws formatted text while preserving prior draw state.
+/// @param {Real} _x Draw X coordinate.
+/// @param {Real} _y Draw Y coordinate.
+/// @param {String} _text Text string to render.
+/// @param {Asset.GMFont} [_font] Font asset.
+/// @param {Constant.Color} [_color] Text color.
+/// @param {Real} [_alpha] Transparency (0-1).
+/// @param {Real} [_xscale] Horizontal scale.
+/// @param {Real} [_yscale] Vertical scale.
+/// @param {Real} [_angle] Rotation angle in degrees.
+/// @param {Constant.HAlign} [_halign] Horizontal alignment.
+/// @param {Constant.VAlign} [_valign] Vertical alignment.
+/// @param {Real} [_sep] Line separation (-1 for default).
+/// @param {Real} [_w] Wrap width in pixels.
+/// @returns {Struct} Rendered text width, height, and character length.
+function draw_ftext(_x, _y, _text, _font = fnt_main, _color = c_white, _alpha = 1, _xscale = 1, _yscale = 1, _angle = 0, _halign = fa_left, _valign = fa_top, _sep = -1, _w = 9999) {
+	var _prev_font = draw_get_font();
+	var _prev_alpha = draw_get_alpha();
+	var _prev_color = draw_get_color();
+	var _prev_halign = draw_get_halign();
+	var _prev_valign = draw_get_valign();
+
+	draw_set_font(_font);
+	draw_set_halign(_halign);
+	draw_set_valign(_valign);
+	draw_set_alpha(_alpha);
+	draw_set_color(_color);
+
+	draw_text_ext_transformed(_x, _y, _text, _sep, _w, _xscale, _yscale, _angle);
+
+	var _details = {
+		w: string_width(_text),
+		h: string_height(_text),
+		len: string_length(_text)
+	};
+
+	draw_set_font(_prev_font);
+	draw_set_halign(_prev_halign);
+	draw_set_valign(_prev_valign);
+	draw_set_alpha(_prev_alpha);
+	draw_set_color(_prev_color);
+
+	return _details;
+}
+
+/// @description Draws text with a drop shadow.
+/// @param {Real} _x Draw X coordinate.
+/// @param {Real} _y Draw Y coordinate.
+/// @param {String} _text Text string to render.
+/// @param {Asset.GMFont} [_font] Font asset.
+/// @param {Constant.Color} [_color] Foreground color.
+/// @param {Real} [_alpha] Transparency (0-1).
+/// @param {Real} [_xscale] Horizontal scale.
+/// @param {Real} [_yscale] Vertical scale.
+/// @param {Real} [_angle] Rotation angle in degrees.
+/// @param {Constant.HAlign} [_halign] Horizontal alignment.
+/// @param {Constant.VAlign} [_valign] Vertical alignment.
+/// @param {Real} [_shadow_size] Shadow pixel offset.
+/// @returns {Struct} Rendered text dimensions.
+function draw_ftext_shadow(_x, _y, _text, _font = fnt_main, _color = c_white, _alpha = 1, _xscale = 1, _yscale = 1, _angle = 0, _halign = fa_left, _valign = fa_top, _shadow_size = 1) {
+	draw_ftext(_x + _shadow_size, _y + _shadow_size, _text, _font, c_black, _alpha, _xscale, _yscale, _angle, _halign, _valign);
+	return draw_ftext(_x, _y, _text, _font, _color, _alpha, _xscale, _yscale, _angle, _halign, _valign);
+}
+
+/// @description Draws text with an 8-directional black outline.
+/// @param {Real} _x Draw X coordinate.
+/// @param {Real} _y Draw Y coordinate.
+/// @param {String} _text Text string to render.
+/// @param {Asset.GMFont} [_font] Font asset.
+/// @param {Constant.Color} [_color] Foreground color.
+/// @param {Real} [_alpha] Transparency (0-1).
+/// @param {Real} [_xscale] Horizontal scale.
+/// @param {Real} [_yscale] Vertical scale.
+/// @param {Real} [_angle] Rotation angle in degrees.
+/// @param {Constant.HAlign} [_halign] Horizontal alignment.
+/// @param {Constant.VAlign} [_valign] Vertical alignment.
+/// @param {Real} [_outline_size] Outline thickness in pixels.
+/// @returns {Struct} Rendered text dimensions.
+function draw_ftext_outline(_x, _y, _text, _font = fnt_main, _color = c_white, _alpha = 1, _xscale = 1, _yscale = 1, _angle = 0, _halign = fa_left, _valign = fa_top, _outline_size = 2) {
+	draw_ftext(_x - _outline_size, _y, _text, _font, c_black, _alpha, _xscale, _yscale, _angle, _halign, _valign);
+	draw_ftext(_x - _outline_size, _y - _outline_size, _text, _font, c_black, _alpha, _xscale, _yscale, _angle, _halign, _valign);
+	draw_ftext(_x - _outline_size, _y + _outline_size, _text, _font, c_black, _alpha, _xscale, _yscale, _angle, _halign, _valign);
+	draw_ftext(_x, _y - _outline_size, _text, _font, c_black, _alpha, _xscale, _yscale, _angle, _halign, _valign);
+	draw_ftext(_x + _outline_size, _y, _text, _font, c_black, _alpha, _xscale, _yscale, _angle, _halign, _valign);
+	draw_ftext(_x + _outline_size, _y + _outline_size, _text, _font, c_black, _alpha, _xscale, _yscale, _angle, _halign, _valign);
+	draw_ftext(_x + _outline_size, _y - _outline_size, _text, _font, c_black, _alpha, _xscale, _yscale, _angle, _halign, _valign);
+	draw_ftext(_x, _y + _outline_size, _text, _font, c_black, _alpha, _xscale, _yscale, _angle, _halign, _valign);
+	return draw_ftext(_x, _y, _text, _font, _color, _alpha, _xscale, _yscale, _angle, _halign, _valign);
+}
+
+/// @description Draws text scaled horizontally if needed to fit within max_w.
+/// @param {Real} _x Draw X coordinate.
+/// @param {Real} _y Draw Y coordinate.
+/// @param {String} _text Text string to render.
+/// @param {Asset.GMFont} [_font] Font asset.
+/// @param {Constant.Color} [_color] Foreground color.
+/// @param {Real} [_alpha] Transparency (0-1).
+/// @param {Real} [_xscale] Base horizontal scale.
+/// @param {Real} [_yscale] Vertical scale.
+/// @param {Real} [_angle] Rotation angle in degrees.
+/// @param {Constant.HAlign} [_halign] Horizontal alignment.
+/// @param {Constant.VAlign} [_valign] Vertical alignment.
+/// @param {Real} [_max_w] Maximum width in pixels.
+/// @returns {Struct} Rendered text dimensions.
+function draw_ftext_fit(_x, _y, _text, _font = fnt_main, _color = c_white, _alpha = 1, _xscale = 1, _yscale = 1, _angle = 0, _halign = fa_left, _valign = fa_top, _max_w = 200) {
+	var _prev_font = draw_get_font();
+	draw_set_font(_font);
+
+	var _sw = string_width(_text);
+	var _final_xscale = (_sw * _xscale > _max_w && _sw > 0) ? (_max_w / _sw) : _xscale;
+
+	draw_set_font(_prev_font);
+	return draw_ftext(_x, _y, _text, _font, _color, _alpha, _final_xscale, _yscale, _angle, _halign, _valign, -1, 9999);
+}
+
+/// @description Draws a bordered box or stretched sprite panel.
+/// @param {Real} _x1 Left edge.
+/// @param {Real} _y1 Top edge.
+/// @param {Real} _x2 Right edge.
+/// @param {Real} _y2 Bottom edge.
+/// @param {Real} [_outline_length] Border thickness when drawing rectangles.
+/// @param {Struct} [_func] Style struct with sprite, borderColor, and bgColor.
+function draw_box(_x1, _y1, _x2, _y2, _outline_length = 6, _func = { sprite: undefined, borderColor: c_white, bgColor: c_black }) {
+	var _prev_color = draw_get_color();
+
+	if (is_undefined(_func.sprite)) {
+		draw_set_color(_func.borderColor);
+		draw_rectangle(_x1, _y1, _x2, _y2, false);
+		draw_set_color(_func.bgColor);
+		draw_rectangle(_x1 + _outline_length, _y1 + _outline_length, _x2 - _outline_length, _y2 - _outline_length, false);
+	}
+	else {
+		draw_sprite_stretched_ext(_func.sprite, 0, _x1, _y1, _x2 - _x1, _y2 - _y1, c_white, 1);
+	}
+
+	draw_set_color(_prev_color);
 }

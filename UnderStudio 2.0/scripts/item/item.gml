@@ -1,101 +1,115 @@
-/// @param itemPos
-/// Gets the item ID from an item position
-function item_get_id() {
-	return ds_list_find_value(global.playerInventory, argument[0]);
-}
-	
-/// @param itemID
-/// Adds an item to the inventory
-function item_add() {
-	ds_list_add(global.playerInventory, argument[0]);
-}
-	
-/// @param itemPos
-/// Removes an item from the inventory
-function item_remove() {
-	ds_list_delete(global.playerInventory, argument[0]);
-}
-	
-/// @param itemID
-/// Gets the name of an item
-function item_get_name() {
-	switch (argument[0]) {
-		default: return "Nothing"; break;
-		case ITEM.MONSTER_CANDY: return "Monster Candy"; break;
-		case ITEM.BUTTERSCOTCH_PIE: return "Butterscotch Pie"; break;
-	}
+/// @description Returns the item ID stored at the given inventory slot.
+/// @param {Real} _item_pos Inventory list index.
+/// @returns {Enum.ITEM} Item enum ID at that position.
+function item_get_id(_item_pos) {
+	return ds_list_find_value(global.playerInventory, _item_pos);
 }
 
-/// @param itemID
-/// Gets the info of an item
-function item_get_info() {
-	switch (argument[0]) {
-		default: return {hp : 0, special : false, price : 0, keyName : undefined}; break;
-		case ITEM.MONSTER_CANDY: return {hp : 10, special : false, price : 3, keyName : "monstercandy"}; break;
-		case ITEM.BUTTERSCOTCH_PIE: return {hp : 100, special : false, price : 10, keyName : "butterscotch_pie"}; break;
-	}
+/// @description Adds an item ID to the player's inventory.
+/// @param {Enum.ITEM} _item_id Item enum ID to add.
+function item_add(_item_id) {
+	ds_list_add(global.playerInventory, _item_id);
 }
 
-/// @param weaponID
-/// Sets the weapon to the inventory
-function weapon_set() {
-	global.playerWeapon = argument[0];
+/// @description Removes the item at the given inventory slot.
+/// @param {Real} _item_pos Inventory list index to delete.
+function item_remove(_item_pos) {
+	ds_list_delete(global.playerInventory, _item_pos);
 }
 
-/// @param weaponID
-/// Removes a weapon from the inventory
+/// @description Returns the display name of an item.
+/// @param {Enum.ITEM} _item_id Item enum ID.
+/// @returns {String} Item display name.
+function item_get_name(_item_id) {
+	return global.itemData[_item_id].name;
+}
+
+/// @description Returns the abbreviated display name of an item for compact menus.
+/// @param {Enum.ITEM} _item_id Item enum ID.
+/// @returns {String} Short item display name.
+function item_get_short_name(_item_id) {
+	return global.itemData[_item_id].shortName;
+}
+
+/// @description Returns the full data struct for an item.
+/// @param {Enum.ITEM} _item_id Item enum ID.
+/// @returns {Struct} Item data struct including stats and callbacks.
+function item_get_info(_item_id) {
+	return global.itemData[_item_id];
+}
+
+/// @description Executes an item's use callback.
+/// @param {Real} _item_pos Inventory list index of the item.
+/// @param {Bool} [_in_battle] It should be true if the item is used in battle.
+function item_use(_item_pos, _in_battle = false) {
+	var _item_id = item_get_id(_item_pos);
+	global.itemData[_item_id].use(_item_pos, _in_battle);
+}
+
+/// @description Executes an item's info callback.
+/// @param {Real} _item_pos Inventory list index of the item.
+function item_info(_item_pos) {
+	var _item_id = item_get_id(_item_pos);
+	global.itemData[_item_id].info(_item_pos);
+}
+
+/// @description Executes an item's destroy/discard callback.
+/// @param {Real} _item_pos Inventory list index of the item.
+function item_destroy(_item_pos) {
+	var _item_id = item_get_id(_item_pos);
+	global.itemData[_item_id].destroy(_item_pos);
+}
+
+/// @description Equips a weapon by ID.
+/// @param {Enum.WEAPON} _weapon_id Weapon enum ID to equip.
+function weapon_set(_weapon_id) {
+	global.playerWeapon = _weapon_id;
+}
+
+/// @description Unequips the currently equipped weapon.
 function weapon_remove() {
 	global.playerWeapon = undefined;
 }
-	
-/// @param weaponID
-/// Gets the name of a weapon
-function weapon_get_name() {
-	switch (argument[0]) {
-		default: return "Nothing"; break;
-		case WEAPON.STICK: return "Stick"; break;
-		case WEAPON.TOY_KNIFE: return "Toy Knife"; break;
-	}
+
+/// @description Returns the display name of a weapon.
+/// @param {Enum.WEAPON|Undefined} _weapon_id Weapon enum ID.
+/// @returns {String} Weapon display name, or "Nothing" if unequipped.
+function weapon_get_name(_weapon_id) {
+	if (_weapon_id == undefined) return "Nothing";
+	return global.weaponData[_weapon_id].name;
 }
 
-/// @param weaponID
-/// Gets the info of a weapon
-function weapon_get_info() {
-	switch (argument[0]) {
-		default: return {strength : 0, price : 0, keyName : undefined}; break;
-		case WEAPON.STICK: return {strength : 0, price : 3, keyName : "stick"}; break;
-		case WEAPON.TOY_KNIFE: return {strength : 2, price : 5, keyName : "toyknife"}; break;
-	}
+/// @description Returns the data struct for a weapon.
+/// @param {Enum.WEAPON|Undefined} _weapon_id Weapon enum ID.
+/// @returns {Struct} Weapon data struct, or a default zero-stat struct if unequipped.
+function weapon_get_info(_weapon_id) {
+	if (_weapon_id == undefined) return { name: "Nothing", strength: 0, price: 0, keyName: undefined };
+	return global.weaponData[_weapon_id];
 }
 
-/// @param armorID
-/// Sets the weapon to the inventory
-function armor_set() {
-	global.playerArmor = argument[0];
+/// @description Equips an armor piece by ID.
+/// @param {Enum.ARMOR} _armor_id Armor enum ID to equip.
+function armor_set(_armor_id) {
+	global.playerArmor = _armor_id;
 }
 
-/// @param armorID
-/// Removes a weapon from the inventory
+/// @description Unequips the currently equipped armor.
 function armor_remove() {
 	global.playerArmor = undefined;
 }
 
-/// @param weaponID
-/// Gets the name of a weapon
-function armor_get_name() {
-	switch (argument[0]) {
-		default: return "Nothing"; break;
-		case ARMOR.BANDAGE: return "Bandage"; break;
-		case ARMOR.FADED_RIBBON: return "Faded Ribbon"; break;
-	}
+/// @description Returns the display name of an armor piece.
+/// @param {Enum.ARMOR|Undefined} _armor_id Armor enum ID.
+/// @returns {String} Armor display name, or "Nothing" if unequipped.
+function armor_get_name(_armor_id) {
+	if (_armor_id == undefined) return "Nothing";
+	return global.armorData[_armor_id].name;
 }
 
-/// @param weaponID
-/// Gets the info of a weapon
-function armor_get_info() {
-	switch (argument[0]) {
-		default: return {strength : 0, price : 0, keyName : undefined}; break;
-		case ARMOR.BANDAGE: return {strength : 0, price : 3, keyName : "stick"}; break;
-		case ARMOR.FADED_RIBBON: return {strength : 2, price : 5, keyName : "toyknife"}; break;
-	}
+/// @description Returns the data struct for an armor piece.
+/// @param {Enum.ARMOR|Undefined} _armor_id Armor enum ID.
+/// @returns {Struct} Armor data struct, or a default zero-stat struct if unequipped.
+function armor_get_info(_armor_id) {
+	if (_armor_id == undefined) return { name: "Nothing", strength: 0, price: 0, keyName: undefined };
+	return global.armorData[_armor_id];
 }

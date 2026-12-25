@@ -1,5 +1,7 @@
 /// @description Shake handler for objects
 shake_target = noone;   // object to shake
+target_init_x = 0;
+target_init_y = 0;
 shake_x = 0;
 shake_y = 0;
 shake_random_x = false;

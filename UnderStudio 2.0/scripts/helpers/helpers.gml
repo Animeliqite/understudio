@@ -34,6 +34,8 @@ function shake_object(_target, _x, _y, _rand_x, _rand_y, _dec_x, _dec_y) {
 
 	var inst = instance_create_depth(_target.x, _target.y, 0, obj_shakehandler);
 	inst.shake_target = _target;
+	inst.target_init_x = _target.x;
+	inst.target_init_y = _target.y;
 	inst.shake_x = _x;
 	inst.shake_y = _y;
 	inst.shake_random_x = _rand_x;
