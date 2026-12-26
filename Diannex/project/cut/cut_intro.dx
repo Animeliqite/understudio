@@ -1,0 +1,16 @@
+//! Intro cutscene
+scene cut_intro
+{
+	runIntroText "Long ago, two races\nruled over EARTH:\nHUMANS and MONSTERS."
+	runIntroText "One day, war broke\nout between the\ntwo races."
+	runIntroText "After a long battle,\nthe humans were\nvictorious."
+	runIntroText "They sealed the monsters\nunderground with a magic\nspell."
+	runIntroText "Many years later..."
+	runIntroText "      MT. EBOTT\n         201X"
+	runIntroText "Legends say that those\nwho climb the mountain\nnever return."
+	runIntroText "[pause:80]"
+	runIntroText "[pause:80]"
+	runIntroText "[pause:80]"
+	runIntroText "[pause:80]"
+	runIntroText "[event:1][pause:80][pause:80][pause:80][pause:80][pause:80][pause:80][event:0]"
+}

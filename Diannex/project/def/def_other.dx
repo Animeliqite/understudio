@@ -1,0 +1,26 @@
+//! Player Stats
+def player_stats
+{
+	player_hp="HP"
+	player_lv="LV"
+	player_gold="GOLD"
+	player_gold_short="G"
+}
+
+//! Items
+def item_dialogues
+{
+    item_eat="* You ate the {0}."
+    item_use="* You used the {0}."
+
+    item_hp_maxed="* Your HP was maxed out."
+    item_hp_recovered="* You recovered {0} HP!"
+
+    item_equip="* You equipped the {0}."
+
+    item_drop_0="* The {0} was thrown away."
+    item_drop_1="* You bid a quiet farewell to the {0}."
+    item_drop_2="* You put the {0} on the ground and gave it a little pat."
+    item_drop_3="* You threw the {0} on the ground like a piece of trash it is."
+    item_drop_4="* You abandoned the {0}."
+}

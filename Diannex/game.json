@@ -1,0 +1,27 @@
+{
+    "authors": [],
+    "name": "game",
+    "options": {
+        "add_string_ids": false,
+        "binary_name": "",
+        "binary_outdir": "./binary/",
+        "compile_finish_message": "",
+        "compression": true,
+        "files": [
+            "./project/def/def_ui.dx",
+            "./project/def/def_other.dx",
+
+            "./project/cut/bt/test/cut_bt_test.dx",
+            "./project/cut/ow/test/cut_ow_test.dx",
+            "./project/cut/cut_intro.dx"
+        ],
+        "interpolation_enabled": true,
+        "macros": [],
+        "translation_private": true,
+        "translation_private_name": "loc_base_private",
+        "translation_private_outdir": "./binary/",
+        "translation_public": true,
+        "translation_public_name": "loc_base_public",
+        "use_string_ids": false
+    }
+}

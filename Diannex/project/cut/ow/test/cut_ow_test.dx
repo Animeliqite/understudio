@@ -1,0 +1,63 @@
+//! Placeholder
+scene cut_placeholder
+{
+	"* Placeholder!"
+}
+
+//! Dialogue test
+scene cut_test_0
+{
+	"* Test dialogue!"
+    "* Test dialogue #1!\n* Test dialogue #2!\n* Test dialogue #3!"
+    "* Lorem ipsum dolor sit amet. Consectetur adipiscing elit. Consectetur adipiscing elit."
+    wait 30
+
+    "[effect:none]* No effect!\n[effect:wavy]* Wavy text!\n[effect:shaky]* Shaky text!"
+    "[color:white]* So [color:yellow]many [color:red]c[color:green]o[color:blue]l[color:purple]o[color:cyan]r[color:gray]s[color:White]!"
+}
+
+//! Choice test
+scene cut_test_1
+{
+    "* Choice test!"
+
+    setChoiceMode "legacy"
+    choice "* What's your favorite color?"
+    {
+        "Red"
+        {
+            "* Do robots dream of electric sex?"
+        }
+
+        "Orange"
+        {
+            "* I hate programming this."
+        }
+    }
+
+    setChoiceMode "deltarune"
+    choice "* Would you smooch a ghost?"
+    {
+        "Hell yeah!"
+        {
+            "* Perfect!"
+        }
+
+        "Hell no!"
+        {
+            "* Bummer!"
+        }
+
+        "Hell maybe..."
+        {
+            "* Maybe."
+        }
+
+        "Hell maybe not..."
+        {
+            "* Maybe not."
+        }
+    }
+
+    "* End of choice test!"
+}

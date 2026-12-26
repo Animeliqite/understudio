@@ -1,0 +1,139 @@
+# Global UI text
+@ui_global
+"Proceed"
+"Cancel"
+"Confirm"
+"Decline"
+"Exit"
+"Yes"
+"No"
+
+# Overworld Menu
+@ui_owmenu
+"HP"
+"LV"
+"GOLD"
+"G"
+"AT"
+"DF"
+"EXP"
+"NEXT"
+"WEAPON"
+"ARMOR"
+"ITEM"
+"STAT"
+"CELL"
+"USE"
+"INFO"
+"DROP"
+
+# Menu Screen
+@ui_menu
+" --- Instruction ---"
+"[input:confirm] - Confirm"
+"[input:cancel] - Cancel"
+"[input:menu] - Menu (In-game)"
+"[F4] - Fullscreen"
+"[Hold ESC] - Quit"
+"When HP is 0, you lose."
+"Begin Game"
+"Reset"
+"True Reset"
+"Continue"
+"Settings"
+"Name the fallen human."
+"Is this name correct?"
+"Backspace"
+
+# Save Menu
+@ui_save
+"EMPTY"
+"Save"
+"Return"
+"File Saved."
+
+# Inventory
+@ui_inventory
+"INVENTORY"
+"BOX"
+"Press [input:cancel] to finish"
+
+# Battle System
+@ui_battle
+"Check"
+"Spare"
+"Flee"
+"PAGE {0}"
+"* Escaped..."
+"* I've got better to do."
+"* I'm outta here."
+"* Don't slow me down."
+"* You WON!\n* You earned {0} EXP and {1} GOLD!"
+"* Ran away with {0} EXP and {1} GOLD."
+"* Your LOVE increased."
+
+# Player Stats
+@player_stats
+"HP"
+"LV"
+"GOLD"
+"G"
+
+# Items
+@item_dialogues
+"* You ate the {0}."
+"* You used the {0}."
+"* Your HP was maxed out."
+"* You recovered {0} HP!"
+"* You equipped the {0}."
+"* The {0} was thrown away."
+"* You bid a quiet farewell to the {0}."
+"* You put the {0} on the ground and gave it a little pat."
+"* You threw the {0} on the ground like a piece of trash it is."
+"* You abandoned the {0}."
+
+# Battle placeholder flavor text
+@bt_placeholder
+# Encounter begin dialogue
+"* You encountered Test Monster."
+# Random flavor text
+"* Test Monster stands there, doing nothing."
+"* Smells like a cluster of ones and zeros."
+"* You can definitely feel that whoever developing this is losing their patience."
+# Test Monster speeches
+"[effect:wavy]Woof! Woof!\n(*wagging tail*)"
+"[effect:wavy]Woof! (*panting*)"
+"[effect:wavy]Woof!"
+
+# Placeholder
+@cut_placeholder
+"* Placeholder!"
+
+# Dialogue test
+@cut_test_0
+"* Test dialogue!"
+"* Test dialogue #1!\n* Test dialogue #2!\n* Test dialogue #3!"
+"* Lorem ipsum dolor sit amet. Consectetur adipiscing elit. Consectetur adipiscing elit."
+"[effect:none]* No effect!\n[effect:wavy]* Wavy text!\n[effect:shaky]* Shaky text!"
+"[color:white]* So [color:yellow]many [color:red]c[color:green]o[color:blue]l[color:purple]o[color:cyan]r[color:gray]s[color:White]!"
+
+# Choice test
+@cut_test_1
+"* Choice test!"
+"* What's your favorite color?"
+"Red"
+"Orange"
+"* Do robots dream of electric sex?"
+"* I hate programming this."
+"* Would you smooch a ghost?"
+"Hell yeah!"
+"Hell no!"
+"Hell maybe..."
+"Hell maybe not..."
+"* Perfect!"
+"* Bummer!"
+"* Maybe."
+"* Maybe not."
+"* End of choice test!"
+
+# Intro cutscene

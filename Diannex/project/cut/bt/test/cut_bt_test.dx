@@ -1,0 +1,16 @@
+//! Battle placeholder flavor text
+def bt_placeholder
+{
+    //! Encounter begin dialogue
+    flavor_text_begin="* You encountered Test Monster."
+
+    //! Random flavor text
+    flavor_text_rand_0="* Test Monster stands there, doing nothing."
+    flavor_text_rand_1="* Smells like a cluster of ones and zeros."
+    flavor_text_rand_2="* You can definitely feel that whoever developing this is losing their patience."
+
+    //! Test Monster speeches
+    test_monster_speech_0="[effect:wavy]Woof! Woof!\n(*wagging tail*)"
+    test_monster_speech_1="[effect:wavy]Woof! (*panting*)"
+    test_monster_speech_2="[effect:wavy]Woof!"
+}

@@ -1,0 +1,96 @@
+//! Global UI text
+def ui_global
+{
+	choice_proceed="Proceed"
+	choice_cancel="Cancel"
+	choice_confirm="Confirm"
+	choice_decline="Decline"
+	choice_exit="Exit"
+	choice_yes="Yes"
+	choice_no="No"
+}
+
+//! Overworld Menu
+def ui_owmenu
+{
+	stat_hp="HP"
+	stat_lv="LV"
+	stat_gold="GOLD"
+	stat_gold_short="G"
+	stat_at="AT"
+	stat_df="DF"
+	stat_exp="EXP"
+	stat_next="NEXT"
+	stat_weapon="WEAPON"
+	stat_armor="ARMOR"
+	
+	choice_item="ITEM"
+	choice_stat="STAT"
+	choice_cell="CELL"
+
+	choice_use="USE"
+	choice_info="INFO"
+	choice_drop="DROP"
+}
+
+//! Menu Screen
+def ui_menu
+{
+	msg_title=" --- Instruction ---"
+	msg_confirm="[input:confirm] - Confirm"
+	msg_cancel="[input:cancel] - Cancel"
+	msg_menu="[input:menu] - Menu (In-game)"
+	msg_fullscreen="[F4] - Fullscreen"
+	msg_quit="[Hold ESC] - Quit"
+	msg_hp="When HP is 0, you lose."
+	
+	choice_begin="Begin Game"
+	choice_reset="Reset"
+	choice_true_reset="True Reset"
+	choice_continue="Continue"
+	choice_settings="Settings"
+	
+	naming_title="Name the fallen human."
+	naming_title_confirm="Is this name correct?"
+
+	choice_backspace="Backspace"
+}
+
+//! Save Menu
+def ui_save
+{
+	name_empty="EMPTY"
+
+	choice_save="Save"
+	choice_return="Return"
+
+	msg_saved="File Saved."
+}
+
+//! Inventory
+def ui_inventory
+{
+	title_inventory="INVENTORY"
+	title_box="BOX"
+
+	msg_finish="Press [input:cancel] to finish"
+}
+
+//! Battle System
+def ui_battle
+{
+	option_check="Check"
+	option_spare="Spare"
+	option_flee="Flee"
+
+	item_page="PAGE {0}"
+
+	flee_msg_0="* Escaped..."
+	flee_msg_1="* I've got better to do."
+	flee_msg_2="* I'm outta here."
+	flee_msg_3="* Don't slow me down."
+
+	battle_end_won="* You WON!\n* You earned {0} EXP and {1} GOLD!"
+	battle_end_won_fled="* Ran away with {0} EXP and {1} GOLD."
+	battle_end_levelup="* Your LOVE increased."
+}
