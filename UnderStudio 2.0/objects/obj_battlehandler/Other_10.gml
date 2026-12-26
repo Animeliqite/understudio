@@ -5,7 +5,7 @@ var _obj = id;
 if (!instance_exists(flavorWriter)) {
 	flavorWriter = instance_create_depth(0, 0, 0, obj_textwriter);
 	with (flavorWriter) {
-		set_text(_obj.flavorText);
+		setText(_obj.flavorText);
 		voice = _obj.flavorVoice;
 		textSpeed = 0;
 		drawText = false;

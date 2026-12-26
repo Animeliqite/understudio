@@ -18,11 +18,11 @@ if (arrow_draw) {
 }
 
 if (instance_exists(writer)) {
-	draw_text_extended(x + 15, y + 12, writer.raw_text, {
+	draw_text_extended(x + 15, y + 12, writer.rawText, {
 		halign: fa_left,
 		valign: fa_top,
 		size: 1,
-		visible: writer.visible_chars,
+		visible: writer.visibleChars,
 		font: writer_font,
 		alpha: 1,
 		color: c_black,

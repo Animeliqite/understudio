@@ -12,8 +12,8 @@
   "name":"obj_battleboardhandler",
   "overriddenProperties":[],
   "parent":{
-    "name":"Handlers",
-    "path":"folders/Objects/In-Game Elements/Battle System/Handlers.yy",
+    "name":"Managers",
+    "path":"folders/Objects/In-Game Elements/Battle System/Managers.yy",
   },
   "parentObjectId":null,
   "persistent":false,

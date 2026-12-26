@@ -9,8 +9,8 @@
   "name":"obj_battleenemyhandler",
   "overriddenProperties":[],
   "parent":{
-    "name":"Monsters",
-    "path":"folders/Objects/In-Game Elements/Battle System/Monsters.yy",
+    "name":"Enemies",
+    "path":"folders/Objects/In-Game Elements/Battle System/Enemies.yy",
   },
   "parentObjectId":null,
   "persistent":false,

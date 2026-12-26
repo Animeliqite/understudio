@@ -12,6 +12,9 @@ stateConditionToTurn = function() {
 	return true;
 }
 
+encounterData = battle_get_encounter_data();
+encounterHandler = noone;
+
 menu = BATTLE_MENU.NONE;
 menuNext = undefined;
 menuExecutedOnce = false;
@@ -20,6 +23,7 @@ selectionButton = 0;
 selectionEnemy = 0;
 selectionAct = [0, 0];
 selectionItem = [0, 0];
+selectionItemPage = 0;
 selectionSpare = 0;
 actionResultCompletion = undefined;
 
@@ -32,11 +36,19 @@ resultText = "* YOU WON!\n* You earned {0} EXP and {1} GOLD.";
 rewardXp = 0;
 rewardGold = 0;
 
+isFleeable = encounterData.isFleeable;
+fleeChance = encounterData.initialFleeChance;
+fleeChanceIncrement = 10;
+
+activeButton = BATTLE_BUTTON.FIGHT;
+selectionOption = 0;
+selectionOptionPage = 0;
+
 highlightButtons = false;
 battleEnded = false;
 damageAccuracy = 0;
-battleSong = song_load("battle");
 cutsceneStarted = false;
+battleSong = song_load(encounterData.music);
 
 flavorFace = undefined;
 flavorVoice = undefined;

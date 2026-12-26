@@ -110,6 +110,27 @@ function format_text_with_pauses(_txt) {
     return out;
 }
 
+/// @description Resolves a numeric/enum index or string key to its array index.
+/// @param {Array<Struct>} _data_array Array of data structs, each containing a key string.
+/// @param {Real|String} _id_or_key Numeric/enum index or string key to look up.
+/// @returns {Real} Resolved array index.
+function data_resolve_index(_data_array, _id_or_key) {
+	if (is_string(_id_or_key)) {
+		var _count = array_length(_data_array);
+		for (var _i = 0; _i < _count; _i++) {
+			var _entry = _data_array[_i];
+			if (_entry != undefined && _entry.key == _id_or_key) {
+				return _i;
+			}
+		}
+
+		show_error($"Key '{_id_or_key}' was not found in data array.", true);
+		return -1;
+	}
+
+	return real(_id_or_key);
+}
+
 function instance_find_equal_value(object, variable, value) {
 	for (var i = 0; i < instance_number(object); i++) {
 		if (variable_instance_get(instance_find(object, i), variable) == value) {

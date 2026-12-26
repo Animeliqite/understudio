@@ -23,7 +23,7 @@ switch (state) {
 			// Create the dialogue writer
 			dialogueWriter = instance_create_depth(0, 0, 0, obj_textwriter);
 			with (dialogueWriter) {
-				set_text(obj_overworldui.dialogueText);
+				setText(obj_overworldui.dialogueText);
 				voice = obj_overworldui.dialogueVoice;
 				textSpeed = 0;
 				drawText = false;

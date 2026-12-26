@@ -305,7 +305,17 @@ function _calculate_word_dimensions(_word, _start_size, _args) {
 /// @returns {Struct} Parsed command metadata.
 function _parse_extended_text_command(_command_str, _current_size, _base_size) {
 	var _colon_pos = string_pos(":", _command_str);
-	if (_colon_pos <= 0) return { handled: false, kind: "", color: c_white, effect: "none", size: _current_size };
+	if (_colon_pos <= 0) {
+		return {
+			handled: false,
+			kind: "",
+			color: c_white,
+			effect: "none",
+			size: _current_size,
+			pause_seconds: 0,
+			event_id: 0
+		};
+	}
 
 	var _key = string_lower(string_copy(_command_str, 1, _colon_pos - 1));
 	var _value = string_copy(_command_str, _colon_pos + 1, string_length(_command_str));
@@ -314,7 +324,9 @@ function _parse_extended_text_command(_command_str, _current_size, _base_size) {
 		kind: _key,
 		color: c_white,
 		effect: "none",
-		size: _current_size
+		size: _current_size,
+		pause_seconds: 0,
+		event_id: 0
 	};
 
 	switch (_key) {
@@ -329,6 +341,14 @@ function _parse_extended_text_command(_command_str, _current_size, _base_size) {
 		case "size":
 			_result.handled = true;
 			_result.size = real(_value) * _base_size;
+			break;
+		case "pause":
+			_result.handled = true;
+			_result.pause_seconds = max(0, real(_value));
+			break;
+		case "event":
+			_result.handled = true;
+			_result.event_id = round(real(_value));
 			break;
 	}
 

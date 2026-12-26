@@ -24,12 +24,12 @@ if (state == 0) {
 		draw_text_extended(
 		    dialogueFace != undefined ? 178 : 60,
 		    30 + (onTop ? 0 : 310),
-		    dialogueWriter.raw_text,     // The full text string, with all [commands] and `commands`
+		    dialogueWriter.rawText,     // The full text string, with all [commands] and `commands`
 		    {
 				halign: fa_left,
 			    valign: fa_top,
 			    size: 1,
-			    visible: dialogueWriter.visible_chars,
+			    visible: dialogueWriter.visibleChars,
 			    font: dialogueFont,
 			    alpha: 1,
 			    color: c_white,

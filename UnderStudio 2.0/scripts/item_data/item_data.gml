@@ -33,14 +33,16 @@ function item_default_destroy(_item_data, _item_pos) {
 }
 
 function item_init() {
+	// ITEMS
 	global.itemData = [];
-		global.itemData[ITEM.MONSTER_CANDY] = {
+	
+	global.itemData[ITEM.MONSTER_CANDY] = {
+		key: "monstercandy",
 		name: "Monster Candy",
 		shortName: "MnstrCndy",
 		hp: 10,
 		special: false,
 		price: 3,
-		keyName: "monstercandy",
 		use: function(_item_pos, _in_battle = false) {
 			item_default_use(self, _item_pos, _in_battle);
 		},
@@ -53,12 +55,12 @@ function item_init() {
 	};
 	
 	global.itemData[ITEM.BUTTERSCOTCH_PIE] = {
+		key: "butterscotch_pie",
 		name: "Butterscotch Pie",
 		shortName: "ButtsPie",
 		hp: 100,
 		special: false,
 		price: 10,
-		keyName: "butterscotch_pie",
 		use: function(_item_pos, _in_battle = false) {
 			item_default_use(self, _item_pos, _in_battle);
 		},
@@ -70,33 +72,35 @@ function item_init() {
 		}
 	};
 	
+	// WEAPONS
 	global.weaponData = [];
+	
 	global.weaponData[WEAPON.STICK] = {
+		key: "stick",
 		name: "Stick",
 		strength: 0,
-		price: 3,
-		keyName: "stick"
+		price: 3
 	};
 	
 	global.weaponData[WEAPON.TOY_KNIFE] = {
+		key: "toyknife",
 		name: "Toy Knife",
 		strength: 2,
-		price: 5,
-		keyName: "toyknife"
+		price: 5
 	};
 	
 	global.armorData = [];
 	global.armorData[ARMOR.BANDAGE] = {
+		key: "bandage",
 		name: "Bandage",
 		strength: 0,
-		price: 3,
-		keyName: "bandage"
+		price: 3
 	};
 	
 	global.armorData[ARMOR.FADED_RIBBON] = {
+		key: "faded_ribbon",
 		name: "Faded Ribbon",
 		strength: 2,
-		price: 5,
-		keyName: "faded_ribbon"
+		price: 5
 	};
 }

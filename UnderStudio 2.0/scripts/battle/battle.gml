@@ -1,15 +1,15 @@
-/// @description Creates and returns the enemy instances for the current encounter.
+/// @description Returns the encounter data struct for a numeric ID or string key.
+/// @param {Real|String} [_encounter_id] Encounter index or string key; defaults to global.encounterID.
+/// @returns {Struct} Encounter configuration struct.
+function battle_get_encounter_data(_encounter_id = global.encounterID) {
+	var _index = data_resolve_index(global.encounterData, _encounter_id);
+	return global.encounterData[_index];
+}
+
+/// @description Spawns the encounter's enemies using its encounter handler.
 /// @returns {Array<Id.Instance>} Array of spawned enemy instances.
 function battle_retrieve_enemies() {
-	var _enemy = [];
-	switch (global.encounterID) {
-		case 0:
-			_enemy = [
-				instance_create_depth(320, 240, 0, obj_battle_enemy_test)
-			];
-			break;
-	}
-	return _enemy;
+	return obj_battlehandler.encounterHandler.spawnEnemies(battle_get_encounter_data());
 }
 
 /// @description Displays text immediately in the battle text box using the current speaker settings.
@@ -94,6 +94,22 @@ function battle_accumulate_rewards(_xp, _gold) {
 		rewardXp += _xp;
 		rewardGold += _gold;
 	}
+}
+
+/// @description Rolls against the encounter's fleeability and current flee chance.
+/// @returns {Bool} True if fleeing succeeds, false otherwise.
+function battle_try_flee() {
+	var _bt = obj_battlehandler;
+	if (!_bt.isFleeable) {
+		return false;
+	}
+	return random(100) < _bt.fleeChance;
+}
+
+/// @description Increases the current battle flee chance up to 100%.
+/// @param {Real} [_amount] Percentage points to add.
+function battle_increase_flee_chance(_amount = obj_battlehandler.fleeChanceIncrement) {
+	obj_battlehandler.fleeChance = clamp(obj_battlehandler.fleeChance + _amount, 0, 100);
 }
 
 /// @description Removes an enemy from the active encounter list and clamps selectionEnemy.

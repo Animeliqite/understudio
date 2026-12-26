@@ -9,8 +9,8 @@
   "name":"obj_battlebuttonhandler",
   "overriddenProperties":[],
   "parent":{
-    "name":"Handlers",
-    "path":"folders/Objects/In-Game Elements/Battle System/Buttons/Handlers.yy",
+    "name":"Buttons",
+    "path":"folders/Objects/In-Game Elements/Battle System/Buttons.yy",
   },
   "parentObjectId":null,
   "persistent":false,

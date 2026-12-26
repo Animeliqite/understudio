@@ -1,14 +1,6 @@
-// @description Draw Text using the new system
+/// @description Draw Text
 
 if (!drawText) exit;
 
-// Update the visible characters in the arguments struct
-text_args.visible = visible_chars;
-
-// Call the new, powerful drawing function
-draw_text_extended(
-    x,
-    y,
-    text,     // The full text string, with all [commands] and `commands`
-    text_args // The struct containing all our drawing parameters
-);
+text_args.visible = visibleChars;
+draw_text_extended(x, y, text, text_args);

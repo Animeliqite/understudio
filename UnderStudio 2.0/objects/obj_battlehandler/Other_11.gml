@@ -20,6 +20,7 @@ enum BATTLE_STATE_CONDITION {
 enum BATTLE_MENU {
 	NONE,
 	ENEMY_SELECTION,
+	BUTTON_OPTIONS,
 	PLAYER_FIGHT,
 	PLAYER_ACT,
 	PLAYER_ITEM,
@@ -49,12 +50,6 @@ enum BATTLE_BUTTON {
 	_SIZE = 4
 }
 
+encounterHandler = instance_create_depth(0, 0, 0, encounterData.handler);
+encounterHandler.onBattleStart();
 battleEnemies = battle_retrieve_enemies();
-
-instance_create_depth(32, 432, 0, obj_battlebutton_fight);
-instance_create_depth(185, 432, 0, obj_battlebutton_act);
-instance_create_depth(345, 432, 0, obj_battlebutton_item);
-instance_create_depth(500, 432, 0, obj_battlebutton_mercy);
-instance_create_depth(500, 432, 0, obj_battleboardhandler);
-instance_create_depth(500, 432, 0, obj_battleuihandler);
-instance_create_depth(320, 240, -300, obj_battleheart);

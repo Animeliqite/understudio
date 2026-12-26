@@ -46,3 +46,10 @@ blueMovement = function() {
 		dirY = min(dirY + gravityForce, maxFallSpeed);
 	}
 }
+
+/// @description Gives the soul a pair of long legs with heels and moves it towards the left edge of the screen.
+flee = function () {
+	sfx_play(snd_escaped);
+	instance_create_depth(x, y, depth, obj_battleheart_gtfo);
+	visible = false;
+}

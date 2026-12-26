@@ -1,4 +1,4 @@
-image_speed = 0.2;
+image_speed = 1;
 speed = 4 + random(4);
 direction = random(360);
 

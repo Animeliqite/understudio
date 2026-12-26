@@ -77,6 +77,7 @@ function game_init(){
 	global.encounterID = -1;
 	global.battleFightTargetObj = obj_battle_fight_target_knife;
 	global.battleFightSliceObj = obj_battle_fight_slice_knife;
+	enc_init();
 	
 	// OTHER
 	window_set_color(c_black); // Set the window color
@@ -95,6 +96,13 @@ function game_init(){
 	global.mainFontHeight = 36; // The main font height (8-Bit Operator JVE)
 	
 	item_add(ITEM.MONSTER_CANDY);
+	item_add(ITEM.BUTTERSCOTCH_PIE);
+	item_add(ITEM.BUTTERSCOTCH_PIE);
+	item_add(ITEM.BUTTERSCOTCH_PIE);
+	item_add(ITEM.BUTTERSCOTCH_PIE);
+	item_add(ITEM.BUTTERSCOTCH_PIE);
+	item_add(ITEM.BUTTERSCOTCH_PIE);
+	item_add(ITEM.BUTTERSCOTCH_PIE);
 	item_add(ITEM.BUTTERSCOTCH_PIE);
 	
 	call_add(0);

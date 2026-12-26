@@ -9,8 +9,8 @@
   "name":"obj_battle_part_dustcloud",
   "overriddenProperties":[],
   "parent":{
-    "name":"Dust Cloud",
-    "path":"folders/Objects/In-Game Elements/Battle System/Effects/Dust Cloud.yy",
+    "name":"Effects",
+    "path":"folders/Objects/In-Game Elements/Battle System/Effects.yy",
   },
   "parentObjectId":null,
   "persistent":false,

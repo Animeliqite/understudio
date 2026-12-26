@@ -5,11 +5,11 @@ var _x = _board._x - _board.width + 20;
 var _y = _board._y - _board.height + 20;
 
 if (instance_exists(flavorWriter)) {
-	draw_text_extended(_x + (flavorFace != undefined ? 118 : 0), _y, flavorWriter.raw_text, {
+	draw_text_extended(_x + (flavorFace != undefined ? 118 : 0), _y, flavorWriter.rawText, {
 		halign: fa_left,
 		valign: fa_top,
 		size: 1,
-		visible: flavorWriter.visible_chars,
+		visible: flavorWriter.visibleChars,
 		font: flavorFont,
 		alpha: 1,
 		color: c_white,
