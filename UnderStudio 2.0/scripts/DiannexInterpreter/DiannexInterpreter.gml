@@ -80,13 +80,21 @@ function DiannexInterpreter(binary) constructor
 	textHandler = function(text)
 	{
 		if (asset_has_tags(room, "Overworld", asset_room)) {
-	        dialogue_simple(text);
-	    }
-    
+			dialogue_simple(text);
+			if (startingChoice && obj_overworldui.dialogueChoiceMode == CHOICE_MODE.LEGACY) {
+				resumeScene();
+			}
+		}
+
 		if (asset_has_tags(room, "Battle", asset_room)) {
-	        battle_set_menu_text(text);
-	    }
-		
+			battle_set_menu_text(text);
+		}
+	};
+	choiceHandler = function(choices)
+	{
+		if (asset_has_tags(room, "Overworld", asset_room)) {
+			dialogue_set_choices(choices);
+		}
 	};
 	variableSetHandler = function(name, value)
 	{
@@ -100,11 +108,16 @@ function DiannexInterpreter(binary) constructor
 	{
 		global.interactionCooldown = 3;
 		global.currSpeaker = "none";
-		
+
+		if (instance_exists(global.dialogueInteractedTo)) {
+			global.dialogueInteractedTo.image_index = 0;
+		}
+		global.dialogueInteractedTo = noone;
+
 		if (instance_exists(obj_player)) {
-            obj_player.canMoveCutscene = true;
+			obj_player.canMoveCutscene = true;
 			obj_player.canInteract = true;
-        }
+		}
 	};
 	chanceHandler = function(chance)
 	{
@@ -212,10 +225,11 @@ function DiannexInterpreter(binary) constructor
 	{
 		if (state != DiannexInterpreterState.InChoice)
 			throw "Attempting to select choice in invalid state";
-		
+
 		programCounter = choiceOptions[| index].targetOffset;
 		ds_list_clear(choiceOptions);
-		
+		state = DiannexInterpreterState.Running;
+
 		var buff = data.instructions;
 		while (state == DiannexInterpreterState.Running)
 		{

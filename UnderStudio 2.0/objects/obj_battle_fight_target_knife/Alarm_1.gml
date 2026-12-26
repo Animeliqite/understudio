@@ -1,3 +1,8 @@
-/// @description Destroy
+/// @description Fade out the target
 
-instance_destroy();
+targetFade = true;
+
+execute_tween(id, "image_xscale", 0.25, "linear", 15, false);
+execute_tween(id, "image_alpha", 0, "linear", 15, false);
+
+alarm[2] = 30;

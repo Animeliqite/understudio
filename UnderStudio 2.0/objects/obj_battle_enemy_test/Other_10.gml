@@ -24,9 +24,13 @@ switch (enemyEvent) {
 		break;
 	case ENEMY_EVENT.ENEMY_DAMAGE:
 		var dmg_taken = battle_calculate_dmg(bt.damageAccuracy);
-		sprite_index = _obj.enemyHurtSprite;
 		
-		shake_object(id, 16, 0, false, false, 1, 1);
+		if (dmg_taken > 0) {
+			shake_object(id, 16, 0, false, false, 1, 1);
+			sfx_play(snd_battle_enemy_hurt);
+			sprite_index = _obj.enemyHurtSprite;
+		}
+		
 		with (instance_create_depth(x, y - (sprite_height / 2), -2000, obj_battledmghandler)) {
 			barWidth = 140;
 			dmgAmount = dmg_taken;
@@ -34,7 +38,6 @@ switch (enemyEvent) {
 			hpMax = _obj.enemyHPMax;
 		}
 		
-		sfx_play(snd_battle_enemy_hurt);
 		enemyHP -= dmg_taken;
 		break;
 	case ENEMY_EVENT.ENEMY_DAMAGE_AFTERMATH:

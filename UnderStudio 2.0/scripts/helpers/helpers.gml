@@ -74,6 +74,61 @@ function timer_stop_safe(timer_id) {
 
 #endregion
 
+#region Dialogue
+
+enum CHOICE_MODE {
+	LEGACY,
+	DELTARUNE
+}
+
+function dialogue_simple(text) {
+    with (obj_overworldui) {
+        state = 0;
+        dialogueText = text;
+        dialogueFace = global.speakers.GetSpeakerData(global.currSpeaker, "Face");
+        dialogueVoice = global.speakers.GetSpeakerData(global.currSpeaker, "Voice");
+        dialogueFont = global.speakers.GetSpeakerData(global.currSpeaker, "Font");
+    }
+}
+
+/// @description Switches between Undertale inline choices and Deltarune post-dialogue choices.
+/// @param {Enum.CHOICE_MODE} _mode Choice presentation mode to use.
+function choice_set_mode(_mode) {
+	obj_overworldui.dialogueChoiceMode = _mode;
+}
+
+/// @description Stores choice options emitted by Diannex choicesel and opens the box if needed.
+/// @param {Array<String>} _choices Option strings emitted by Diannex.
+function dialogue_set_choices(_choices) {
+	var _choice_count = array_length(_choices);
+
+	with (obj_overworldui) {
+		if (dialogueChoiceMode == CHOICE_MODE.LEGACY && _choice_count > 2) {
+			show_error($"Legacy choice mode supports a maximum of 2 options (got {_choice_count}).", true);
+		}
+
+		dialogueChoiceOptions = _choices;
+		dialogueChoiceSelection = 0;
+		dialogueChoiceActive = true;
+		legacyChoicePhase = 0;
+		legacyChoiceTimer = 0;
+
+		if (state != 0 || !instance_exists(dialogueBox)) {
+			if (state != 0) {
+				dialogueText = "";
+			}
+			state = 0;
+			dialogueOpenIntoChoice = (dialogueChoiceMode == CHOICE_MODE.DELTARUNE);
+			_openDialogueBox();
+		}
+		else if (dialogueChoiceMode == CHOICE_MODE.DELTARUNE) {
+			subState = 3;
+		}
+	}
+}
+
+#endregion
+
 #region Others
 /// Smart-format text with grouped dots
 function format_text_with_pauses(_txt) {

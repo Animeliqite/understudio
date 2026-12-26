@@ -25,7 +25,8 @@ if (BT_ENTER_P && !targetHitExecutedOnce) {
 	}, 30, []);
 	
 	_battle.damageAccuracy = accuracy;
+	alarm[0] = -1; // No need to trigger this anymore
 	
-	alarm[0] = 60;
+	alarm[1] = 60;
 	targetHitExecutedOnce = true;
 }

@@ -12,4 +12,6 @@ targetFade = false;
 barX = x - sprite_width / 2;
 barY = y;
 
-execute_tween(id, "barX", x + sprite_width / 2, "linear", 60, false);
+tweenDuration = 60;
+execute_tween(id, "barX", x + sprite_width / 2, "linear", tweenDuration, false);
+alarm[0] = tweenDuration;

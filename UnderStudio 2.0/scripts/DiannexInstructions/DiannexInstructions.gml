@@ -640,32 +640,34 @@ function __diannex_get_opcodes()
 		startingChoice = true;
 	};
 
-	opcodes[DiannexOpcode.choiceadd] = function()
+	opcodes[DiannexOpcode.choiceadd] = function(buff)
 	{
 		if (!startingChoice)
 			throw "Invalid choice add state";
-	
+
 		programCounter += 5;
-	
+
 		var chance = ds_stack_pop(stack).convert(DiannexValueType.Double).value;
 		var text = ds_stack_pop(stack).value;
+		var offset = buffer_read(buff, buffer_s32);
 		if (chanceHandler(chance))
-			ds_list_add(choiceOptions, new DiannexChoice(programCounter + buffer_read(buff, buffer_s32), text)); 
+			ds_list_add(choiceOptions, new DiannexChoice(programCounter + offset, text));
 		startingChoice = true;
 	};
 
-	opcodes[DiannexOpcode.choiceaddt] = function()
+	opcodes[DiannexOpcode.choiceaddt] = function(buff)
 	{
 		if (!startingChoice)
 			throw "Invalid choice add state";
-	
+
 		programCounter += 5;
-	
+
 		var condition = ds_stack_pop(stack).convert(DiannexValueType.Integer).value;
 		var chance = ds_stack_pop(stack).convert(DiannexValueType.Double).value;
 		var text = ds_stack_pop(stack).value;
-		if (condition.val != 0 && chanceHandler(chance))
-			ds_list_add(choiceOptions, new DiannexChoice(programCounter + buffer_read(buff, buffer_s32), text)); 
+		var offset = buffer_read(buff, buffer_s32);
+		if (condition != 0 && chanceHandler(chance))
+			ds_list_add(choiceOptions, new DiannexChoice(programCounter + offset, text));
 		startingChoice = true;
 	};
 

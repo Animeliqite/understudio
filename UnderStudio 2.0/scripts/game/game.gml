@@ -88,7 +88,8 @@ function game_init(){
 	
 	// EVENTS
 	global.writerEvent = undefined; // The event number caused by the writer
-	global.dialogueInteractedTo = noone; // The object the player has interacted with
+	global.dialogueStyle = obj_ui_ow_dialogue_style0;
+	global.dialogueInteractedTo = noone;
 	global.prevRoom = room;
 	
 	// FONT
@@ -109,39 +110,4 @@ function game_init(){
 	
 	// Debug mode
 	#macro DEBUG true
-}
-
-function dialogue_simple(text) {
-    with (obj_overworldui) {
-        state = 0;
-        dialogueText = text;
-        dialogueFace = global.speakers.GetSpeakerData(global.currSpeaker, "Face");
-        dialogueVoice = global.speakers.GetSpeakerData(global.currSpeaker, "Voice");
-        dialogueFont = global.speakers.GetSpeakerData(global.currSpeaker, "Font");
-    }
-}
-
-function camera_is_on_top() {
-	var cam = obj_camerahandler;
-	return cam.posCenterY > cam.currTarget.y ? true : false;
-}
-
-function camera_set_target(target = noone) {
-	obj_camerahandler.currTarget = target;
-}
-
-function camera_set_scale(_scaleX, _scaleY) {
-	obj_camerahandler.camScaleX = _scaleX;
-	obj_camerahandler.camScaleY = _scaleY;
-}
-
-function camera_set_pos(_posX, _posY) {
-	obj_camerahandler.posX = _posX;
-	obj_camerahandler.posY = _posY;
-}
-
-function camera_move_pos_to(posXTo, posYTo, tween = "linear", seconds = 1, relative = false, delay = 0) {
-	obj_camerahandler.currTarget = noone;
-	execute_tween(obj_camerahandler, "posCenterX", posXTo, "linear", seconds, relative, delay);
-	execute_tween(obj_camerahandler, "posCenterY", posYTo, "linear", seconds, relative, delay);
 }

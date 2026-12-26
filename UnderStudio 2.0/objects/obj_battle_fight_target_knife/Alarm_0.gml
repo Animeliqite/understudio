@@ -1,8 +1,7 @@
-/// @description Fade out the target
+/// @description The target is not hit on time
 
-targetFade = true;
+var _battle = obj_battlehandler;
+_battle.damageAccuracy = 0;
 
-execute_tween(id, "image_xscale", 0.25, "linear", 15, false);
-execute_tween(id, "image_alpha", 0, "linear", 15, false);
-
-alarm[1] = 30;
+battle_set_menu(battle_get_next_menu());
+instance_destroy();
