@@ -252,6 +252,7 @@ function settings_save() {
 	ini_write_string("general", "languageKey", global.gameSettings.languageKey);
 	ini_write_real("general", "language", global.gameSettings.language);
 	ini_write_real("general", "border", global.gameSettings.border ? 1 : 0);
+	ini_write_real("general", "borderFullscreenOnly", global.gameSettings.borderFullscreenOnly ? 1 : 0);
 
 	for (var _i = 0; _i < array_length(global.inputActionNames); _i++) {
 		var _action = global.inputActionNames[_i];
@@ -273,7 +274,9 @@ function settings_load() {
 	global.gameSettings.languageKey = ini_read_string("general", "languageKey", global.gameSettings.languageKey);
 	global.gameSettings.language = ini_read_real("general", "language", global.gameSettings.language);
 	global.gameSettings.border = bool(ini_read_real("general", "border", global.gameSettings.border ? 1 : 0));
+	global.gameSettings.borderFullscreenOnly = bool(ini_read_real("general", "borderFullscreenOnly", global.gameSettings.borderFullscreenOnly ? 1 : 0));
 	global.border = global.gameSettings.border;
+	global.borderFullscreenOnly = global.gameSettings.borderFullscreenOnly;
 
 	for (var _i = 0; _i < array_length(global.inputActionNames); _i++) {
 		var _action = global.inputActionNames[_i];

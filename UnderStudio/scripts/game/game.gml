@@ -8,10 +8,13 @@ function game_init(){
 	
 	// BORDER
 	global.border = false; // Is the border enabled?
+	global.borderFullscreenOnly = false; // Only enable borders during fullscreen?
 	global.borderSprites = {current: undefined, next: undefined}; // Border sprite struct
 	global.borderOpacities = {current: 1, next: 0}; // Border opacity struct
 	global.borderFadeSpeed = 0;
 	global.borderFadingOut = false;
+	global.borderPrevFullscreen = window_get_fullscreen();
+	global.borderCenterTimer = -1;
 	
 	// WINDOW
 	global.windowType = WINDOW_TYPE.NORMAL; // The current window type
@@ -30,7 +33,8 @@ function game_init(){
 	global.gameSettings = {
 		language: 0,
 		languageKey: "en",
-		border: false
+		border: false,
+		borderFullscreenOnly: false
 	};
 	
 	// LANGUAGE

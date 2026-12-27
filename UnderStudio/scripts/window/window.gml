@@ -35,4 +35,8 @@ function window_update_size() {
 	
 	window_set_size(size.w, size.h);
 	with (obj_gamehandler) alarm[0] = 1;
+	
+	if (border_is_active() && !window_get_fullscreen()) {
+		border_update_window_size(1);
+	}
 }

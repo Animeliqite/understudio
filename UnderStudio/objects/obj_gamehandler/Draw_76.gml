@@ -13,7 +13,7 @@ if (_canvas_w <= 0 || _canvas_h <= 0) {
 }
 
 // Border functionality
-if (global.border) {
+if (border_is_active()) {
 	var _border_scale = min(_canvas_w / BORDER_BASE_WIDTH, _canvas_h / BORDER_BASE_HEIGHT);
 	borderDrawWidth = BORDER_BASE_WIDTH * _border_scale;
 	borderDrawHeight = BORDER_BASE_HEIGHT * _border_scale;
