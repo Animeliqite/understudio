@@ -9,6 +9,7 @@
 
 global.chapter = 0; // The current chapter
 global.language = "en"; // The current language
+game_init(); // Execute the utilization script
 
 borderOffsetX = 0; // X Offset of the border
 borderOffsetY = 0; // Y Offset of the border
@@ -26,7 +27,6 @@ screenHeight = 1; // Height of the screen
 dxWaitTimer = 0; // Diannex wait timer
 dxWaitCondition = undefined; // Diannex wait condition
 
-game_init(); // Execute the utilization script
 room_goto_next(); // Go to the next room
 
 alarm[2] = game_get_speed(gamespeed_fps);

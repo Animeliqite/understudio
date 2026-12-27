@@ -27,10 +27,10 @@ if (instance_exists(writer)) {
 		alpha: 1,
 		color: c_black,
 		effect: "none",
-		letter_width: 10,
+		letter_width: 9,
 		letter_height: 18,
 		letter_spacing: 0,
 		line_spacing: 1,
-		line_break: -1
+		line_break: width - 12
 	});
 }

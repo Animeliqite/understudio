@@ -95,10 +95,10 @@ switch (state) {
 		for (var _i = 0; _i < _char_length; _i++) {
 			var _col = _i mod namingRows;
 			var _row = _i div namingRows;
-			var _upper_x = 120 + (64 * _col) + random_range(-0.5, 0.5);
-			var _upper_y = 150 + (28 * _row) + random_range(-0.5, 0.5);
-			var _lower_x = 120 + (64 * _col) + random_range(-0.5, 0.5);
-			var _lower_y = 270 + (28 * _row) + random_range(-0.5, 0.5);
+			var _upper_x = 120 + (64 * _col) + random_range(-1, 1);
+			var _upper_y = 150 + (28 * _row) + random_range(-1, 1);
+			var _lower_x = 120 + (64 * _col) + random_range(-1, 1);
+			var _lower_y = 270 + (28 * _row) + random_range(-1, 1);
 
 			_draw_args.color = (subState == 0 && selection == _i) ? c_yellow : c_white;
 			draw_text_extended(_upper_x, _upper_y, string_upper(string_char_at(namingLetters, _i + 1)), _draw_args);

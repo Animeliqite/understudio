@@ -1,3 +1,8 @@
+#macro BORDER_BASE_WIDTH 960
+#macro BORDER_BASE_HEIGHT 540
+#macro GAME_BASE_WIDTH 640
+#macro GAME_BASE_HEIGHT 480
+
 /// @description Returns whether borders should currently be active in the present window mode.
 /// @returns {Bool} True if borders are enabled and allowed in the current mode.
 function border_is_active() {
