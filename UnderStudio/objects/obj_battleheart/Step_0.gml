@@ -12,7 +12,13 @@ if (obj_battlehandler.state == BATTLE_STATE.IN_TURN) {
 			break;
 	}
 
-	move_and_collide(dirX, dirY, collideWith);
+	if (dirX != 0) {
+		move_and_collide(dirX, 0, collideWith);
+	}
+	
+	if (dirY != 0) {
+		move_and_collide(0, dirY, collideWith);
+	}
 }
 else {
 	dirX = 0;

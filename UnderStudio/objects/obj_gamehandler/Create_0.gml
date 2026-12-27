@@ -26,3 +26,4 @@ dxWaitCondition = undefined; // Diannex wait condition
 game_init(); // Execute the utilization script
 room_goto_next(); // Go to the next room
 
+alarm[2] = game_get_speed(gamespeed_fps);

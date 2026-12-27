@@ -126,13 +126,8 @@ switch (state) {
 						if (BT_LEFT_P) dialogueChoiceSelection = number_sub_wrap(dialogueChoiceSelection, 0, _choice_count);
 						if (BT_RIGHT_P) dialogueChoiceSelection = number_add_wrap(dialogueChoiceSelection, 0, _choice_count);
 
-						if (_prev_selection != dialogueChoiceSelection && _choice_count > 1) {
-							sfx_play(snd_menumove);
-						}
-
 						if (BT_ENTER_P) {
 							var _selected = dialogueChoiceSelection;
-							sfx_play(snd_menuselect);
 							_destroyDialogueWriters();
 							dialogueCompleted = false;
 							dialogueFace = undefined;

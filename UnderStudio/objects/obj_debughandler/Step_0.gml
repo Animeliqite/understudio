@@ -11,7 +11,7 @@ if (DEBUG) {
 	if (keyboard_check_pressed(roomGoToKey)) {
 		prevGameSpeed = game_get_speed(gamespeed_fps); // Set the previous game speed
 		game_set_speed(0, gamespeed_fps); // Pause the game
-		roomGoToDialog = get_integer_async("Which room do you want to go to?", rm_empty);
+		roomGoToDialog = get_integer_async("Which room do you want to go to?", rm_ow_empty);
 	}
 }
 else {

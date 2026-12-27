@@ -118,6 +118,10 @@ function DiannexInterpreter(binary) constructor
 			obj_player.canMoveCutscene = true;
 			obj_player.canInteract = true;
 		}
+		
+		// Execute the callback function
+		global.cutsceneOnEnd();
+		global.cutsceneOnEnd = function () {};
 	};
 	chanceHandler = function(chance)
 	{

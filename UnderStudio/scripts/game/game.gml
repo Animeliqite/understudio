@@ -50,20 +50,8 @@ function game_init(){
 	
 	// CUTSCENE
 	global.inCutscene = false;
-	global.currCutscenePhase = 0;
-	global.currCutsceneEditingPhase = 0;
-	global.cutsceneWaitingForNextPhase = false;
-	global.cutsceneWaitingForConditionResult = false;
-	global.cutsceneExecutedFromObject = array_create(128, noone);
-	global.cutsceneIncrementationWaitTime = array_create(128, 0);
-	global.cutsceneConditionResult = array_create(128, "NEXT");
-	global.cutsceneConditionResultAsSet = array_create(128, 0);
-	global.cutsceneConditionIsGlobal = array_create(128, false);
-	global.cutsceneCondition = array_create(128, undefined);
 	global.interactionCooldown = 0;
-	global.cutscene = array_create(128);
-	for (var i = 0; i <= 128; i++)
-		global.cutscene[i] = [[],[]]
+	global.cutsceneOnEnd = function () {};
 	
 	// DIALOGUE
 	global.currSpeaker = "none";
@@ -92,6 +80,7 @@ function game_init(){
 	global.playerDFArmor = 0; // The player's armor defending strength
 	global.playerInventory = ds_list_create(); // The player's inventory
 	player_level_init();
+	save_init();
 	item_init();
 	
 	// ENCOUNTER

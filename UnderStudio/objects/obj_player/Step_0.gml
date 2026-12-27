@@ -10,7 +10,13 @@ if (u && d) d = false;
 
 // Check what buttons are pressed
 if (canMove && canMoveOverworldMenu && canMoveDialogue) {
-	move_and_collide(hspd,vspd,obj_solidparent);
+	if (hspd != 0) {
+		move_and_collide(hspd, 0, obj_solidparent);
+	}
+	
+	if (vspd != 0) {
+		move_and_collide(0, vspd, obj_solidparent);
+	}
 	
 	if (u) {
 		vspd = -moveSpeed;
