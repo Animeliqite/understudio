@@ -53,6 +53,8 @@ function enumerates(){
 	#macro BT_DOWN_P global.inputDownPress
 	#macro BT_DOWN_R global.inputDownRelease
 	
+	#macro MENU_FOOTER_TEXT "UNDERSTUDIO v2.00 BY ANIMELIQITE 2021-2026"
+	
 	#macro DIR_LEFT 180
 	#macro DIR_RIGHT 0
 	#macro DIR_UP 90

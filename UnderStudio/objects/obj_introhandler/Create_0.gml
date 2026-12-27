@@ -25,5 +25,5 @@ finalPanelShown	= false;									// Is the final panel shown?
 music			= song_play(song_load("story"), 1, 0.91);	// Play the music
 
 // CUTSCENE
-scene = "cutscene_intro_0";									// Set the scene name
-global.dxInterpreter.runScene(scene);						// Run the scene
+scene = "cut_intro";									// Set the scene name
+dx_runscene(scene)										// Run the scene

@@ -3,7 +3,7 @@
 switch (state) {
 	case 0: // Writing State
 		if (beginWriting) {
-			global.dxInterpreter.resumeScene();
+			dx_unpause();
 			beginWriting = false;
 		}
 		if (instance_exists(writer)) {
@@ -40,7 +40,7 @@ switch (state) {
 	case 2: // On Skip
 		switch (subState) {
 			case 0:
-				global.dxInterpreter.endScene();
+				dx_endscene();
 				execute_tween(id, "image_alpha", 0, "linear", 30, false);
 				song_set_volume(music, 0, 1);
 				instance_destroy(writer);

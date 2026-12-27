@@ -4,6 +4,8 @@
 /// @param {String} _text Text to draw, supporting [color:...], [effect:...], and [size:...].
 /// @param {Struct} _args Drawing configuration struct.
 function draw_text_extended(_x, _y, _text, _args) {
+	_text = input_resolve_tags(_text);
+	
 	var _font = struct_exists(_args, "font") ? struct_get(_args, "font") : fnt_main;
 	var _halign = struct_exists(_args, "halign") ? struct_get(_args, "halign") : fa_left;
 	var _valign = struct_exists(_args, "valign") ? struct_get(_args, "valign") : fa_top;

@@ -6,6 +6,7 @@ function item_default_use(_item_data, _item_pos, _in_battle = false) {
 	var _heal_amount = min(_item_data.hp, global.playerHP._max - global.playerHP._curr);
 	global.playerHP._curr += _heal_amount;
 	item_remove(_item_pos);
+	sfx_play(snd_heal);
 
 	if (_in_battle) {
 		battle_run_cutscene("cut_placeholder", BATTLE_STATE.TURN_PREPARATION);

@@ -246,15 +246,23 @@ function save_format_time(_total_seconds) {
 	return $"{_hours}:{_min_str}:{_sec_str}";
 }
 
-/// @description Writes global.gameSettings to settings.ini.
+/// @description Writes global.gameSettings and input bindings to settings.ini.
 function settings_save() {
 	ini_open(SAVE_SETTINGS_FILE);
 	ini_write_string("general", "languageKey", global.gameSettings.languageKey);
 	ini_write_real("general", "language", global.gameSettings.language);
+	ini_write_real("general", "border", global.gameSettings.border ? 1 : 0);
+
+	for (var _i = 0; _i < array_length(global.inputActionNames); _i++) {
+		var _action = global.inputActionNames[_i];
+		var _binding = global.inputBindings[$ _action];
+		ini_write_real("controls", $"{_action}_primary", _binding.primary);
+		ini_write_real("controls", $"{_action}_secondary", _binding.secondary);
+	}
 	ini_close();
 }
 
-/// @description Loads global.gameSettings from settings.ini, keeping defaults for missing keys.
+/// @description Loads global.gameSettings and input bindings from settings.ini, keeping defaults for missing keys.
 function settings_load() {
 	if (!file_exists(SAVE_SETTINGS_FILE)) {
 		settings_save();
@@ -264,5 +272,14 @@ function settings_load() {
 	ini_open(SAVE_SETTINGS_FILE);
 	global.gameSettings.languageKey = ini_read_string("general", "languageKey", global.gameSettings.languageKey);
 	global.gameSettings.language = ini_read_real("general", "language", global.gameSettings.language);
+	global.gameSettings.border = bool(ini_read_real("general", "border", global.gameSettings.border ? 1 : 0));
+	global.border = global.gameSettings.border;
+
+	for (var _i = 0; _i < array_length(global.inputActionNames); _i++) {
+		var _action = global.inputActionNames[_i];
+		var _binding = global.inputBindings[$ _action];
+		_binding.primary = ini_read_real("controls", $"{_action}_primary", _binding.primary);
+		_binding.secondary = ini_read_real("controls", $"{_action}_secondary", _binding.secondary);
+	}
 	ini_close();
 }

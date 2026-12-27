@@ -1,7 +1,7 @@
 /// @description Draw necessary things
 
 // Initialize the variables
-var w = display_get_gui_width(), h = display_get_gui_height();
+var w = GAME_BASE_WIDTH, h = GAME_BASE_HEIGHT;
 
 // Draw necessary stuff
 draw_sprite_ext(spr_titletext, 0, w / 2, h / 2, 2, 2, 0, c_white, real(showTitle));

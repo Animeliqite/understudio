@@ -1,6 +1,8 @@
 /// @description Proceed to the next room
 
-instance_destroy(cymbalFader);
+if (instance_exists(cymbalFader)) {
+	instance_destroy(cymbalFader);
+}
 global.playerName = namingName;
 song_stop(musicFile);
 room_goto_next();

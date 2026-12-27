@@ -7,9 +7,11 @@ function game_init(){
 	randomize();
 	
 	// BORDER
-	global.border = false; // Is the border enabled?_
+	global.border = false; // Is the border enabled?
 	global.borderSprites = {current: undefined, next: undefined}; // Border sprite struct
 	global.borderOpacities = {current: 1, next: 0}; // Border opacity struct
+	global.borderFadeSpeed = 0;
+	global.borderFadingOut = false;
 	
 	// WINDOW
 	global.windowType = WINDOW_TYPE.NORMAL; // The current window type
@@ -22,12 +24,13 @@ function game_init(){
 	global.dxData.loadFromFile("dx/game.dxb"); // Load the Diannex File
 	global.dxInterpreter = global.dxData.defaultInterpreter; // All the Diannex interpreter
 	global.dxInstructions = global.dxData.instructions; // All the Diannex interpreter
-	dx_cmd();
+	dx_init_cmd();
 	
 	// SETTINGS
 	global.gameSettings = {
 		language: 0,
-		languageKey: "en"
+		languageKey: "en",
+		border: false
 	};
 	
 	// LANGUAGE

@@ -1,7 +1,7 @@
 /// @description Draw the fader
 
 var colorOld = draw_get_color(), alphaOld = draw_get_alpha();
-var w = display_get_gui_width(), h = display_get_gui_height();
+var w = GAME_BASE_WIDTH, h = GAME_BASE_HEIGHT;
 
 draw_set_color(faderColor);
 draw_set_alpha(faderAlpha);

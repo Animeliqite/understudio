@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"save",
   "parent":{
-    "name":"Program Setup",
-    "path":"folders/Scripts/Program Setup.yy",
+    "name":"Core Scripts",
+    "path":"folders/Scripts/Core Scripts.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

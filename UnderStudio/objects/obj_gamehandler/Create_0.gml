@@ -15,6 +15,9 @@ borderOffsetY = 0; // Y Offset of the border
 borderWidth = 1; // Width of the border
 borderHeight = 1; // Height of the border
 
+borderDrawWidth = BORDER_BASE_WIDTH;
+borderDrawHeight = BORDER_BASE_HEIGHT;
+
 screenOffsetX = 0; // X Offset of the screen
 screenOffsetY = 0; // Y Offset of the screen
 screenWidth = 1; // Width of the screen

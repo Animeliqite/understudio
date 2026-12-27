@@ -1,6 +1,11 @@
 //! Global UI text
 def ui_global
 {
+	//! Input name
+	input_name="[{0}]"
+	input_name_with_secondary="[{0} or {1}]"
+
+	//! Choices
 	choice_proceed="Proceed"
 	choice_cancel="Cancel"
 	choice_confirm="Confirm"

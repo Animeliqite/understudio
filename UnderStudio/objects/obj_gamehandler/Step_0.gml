@@ -2,6 +2,7 @@
 
 // Execute necessary scripts
 input_update();
+border_update();
 
 // Diannex waiting timer
 if (dxWaitTimer > 0) {

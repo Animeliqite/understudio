@@ -1,5 +1,9 @@
 # Global UI text
 @ui_global
+# Input name
+"[{0}]"
+"[{0} or {1}]"
+# Choices
 "Proceed"
 "Cancel"
 "Confirm"
