@@ -19,7 +19,7 @@ buttonOptions[BATTLE_BUTTON.MERCY] = [
 		})
 	},
 	{
-		name: "* Flee",
+		name: $"* {dx_getdef("ui_battle", "option_flee")}",
 		callback: method(id, function() {
 			onFleeConfirm();
 		})
